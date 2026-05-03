@@ -142,32 +142,45 @@ plt.close(fig)
 print(f"B: peak P = {P_pk:.2f} d, power {pwr_pk:.3f}")
 
 # ============================================================
-# PLOT C — Period folding: intrinsic vs observer
+# PLOT C — Period folding: intrinsic vs observer (3 cycles shown)
 # ============================================================
-def fold(P): return (t_d % P) / P, resid
+N_CYC = 3   # number of repeated periods to display on each fold plot
 
 candidates = [
-    ("Io period (intrinsic)",            1.769,   C_INTRINSIC, "intrinsic"),
-    ("Jupiter's year (intrinsic)",       4332.59, C_INTRINSIC, "intrinsic"),
-    ("Earth's year (observer-side)",     365.256, C_OBSERVER,  "observer"),
-    ("Earth-Jupiter synodic (observer)", 398.884, C_OBSERVER,  "observer"),
+    ("Io period (intrinsic)",                   1.769,   C_INTRINSIC, "intrinsic"),
+    ("Sun-Jupiter line orientation (intrinsic)",4332.59, C_INTRINSIC, "intrinsic"),
+    ("Sun's apparent return (observer-side)",   365.256, C_OBSERVER,  "observer"),
+    ("Sun-Earth-Jupiter synodic (observer)",    398.884, C_OBSERVER,  "observer"),
 ]
 
-fig, axes = plt.subplots(2, 2, figsize=(14, 10.5))
+fig, axes = plt.subplots(2, 2, figsize=(15, 10.5))
 ymin, ymax = resid.min()*1.08, resid.max()*1.08
 
 for ax, (label, P, color, kind) in zip(axes.flat, candidates):
-    ph, r = fold(P)
-    ax.scatter(ph, r, s=14, color=color, alpha=0.55, edgecolor='white', linewidth=0.3, zorder=2)
+    ph0 = (t_d % P) / P                     # phase in [0, 1)
+    # Tile data across N_CYC repeated periods so the eye can read the cycle.
+    ph_tiled = np.concatenate([ph0 + k for k in range(N_CYC)])
+    r_tiled  = np.tile(resid, N_CYC)
+
+    ax.scatter(ph_tiled, r_tiled, s=12, color=color, alpha=0.45,
+               edgecolor='white', linewidth=0.25, zorder=2)
+
+    # Fit the sinusoid to the actual (un-tiled) data, then plot it across N_CYC cycles.
     om = 2*np.pi/P
     A = np.column_stack([np.ones_like(t_d), np.sin(om*t_d), np.cos(om*t_d)])
     cf, *_ = np.linalg.lstsq(A, resid, rcond=None)
-    fit_ = A @ cf
-    sort = np.argsort(ph)
-    ax.plot(ph[sort], fit_[sort], color=color, linewidth=2.4, alpha=0.95, zorder=3)
+    ph_smooth = np.linspace(0, N_CYC, 600)
+    fit_curve = cf[0] + cf[1]*np.sin(2*np.pi*ph_smooth) + cf[2]*np.cos(2*np.pi*ph_smooth)
+    ax.plot(ph_smooth, fit_curve, color=color, linewidth=2.6, alpha=0.95, zorder=3)
+
+    # Cycle separators
+    for k in range(1, N_CYC):
+        ax.axvline(k, color=C_NEUTRAL, linewidth=0.7, linestyle=':', alpha=0.55, zorder=1)
+
     ax.axhline(0, color=C_NEUTRAL, linewidth=0.5, alpha=0.5)
-    ax.set_xlim(0, 1); ax.set_ylim(ymin, ymax)
-    ax.set_xlabel(f'Phase folded on {P:.2f} d')
+    ax.set_xlim(0, N_CYC); ax.set_ylim(ymin, ymax)
+    ax.set_xticks(np.arange(0, N_CYC + 1))
+    ax.set_xlabel(f'Phase folded on {P:.2f} d  ({N_CYC} repeated cycles shown)')
     ax.set_ylabel('Residual  (s)')
     fit_amp = np.hypot(cf[1], cf[2])
     om_word = "INTRINSIC" if kind=="intrinsic" else "OBSERVER-SIDE"
@@ -178,7 +191,7 @@ for ax, (label, P, color, kind) in zip(axes.flat, candidates):
             spine.set_edgecolor(C_OBSERVER); spine.set_linewidth(2.5)
         ax.set_facecolor('#fff5f5')
 
-fig.suptitle('Period-fold test: signal coheres at observer-side periods, not intrinsic ones',
+fig.suptitle('Period-fold test (3 cycles shown): signal coheres at observer-side periods, not intrinsic ones',
              fontsize=18, fontweight='bold', y=0.995)
 fig.tight_layout()
 fig.savefig(f'{OUT_DIR}/sync_C_folds.png')
