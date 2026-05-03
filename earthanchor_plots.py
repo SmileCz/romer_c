@@ -278,10 +278,52 @@ ax.set_xlim(0, max(vals)*1.18)
 fig.savefig(f'{OUT_DIR}/sync_E_c_numbers.png')
 plt.close(fig)
 
+# ============================================================
+# PLOT F — Dual-axis: detrended residual vs Earth-Io range, 3 cycles
+# ============================================================
+R_km = df['earth_io_km'].values
+R_Mm = R_km / 1e6   # 10^6 km, matches the 1-year reference figure
+
+corr_3y = np.corrcoef(R_km, resid)[0, 1]
+
+fig, ax_r = plt.subplots(figsize=(15, 7))
+ax_r.plot(df['utc_emit'], resid, color=C_OBSERVER, linewidth=1.4, zorder=3)
+ax_r.axhline(0, color=C_NEUTRAL, linewidth=0.6, alpha=0.6)
+ax_r.set_xlabel('Eclipse date')
+ax_r.set_ylabel('Detrended io_resid  (seconds)', color=C_OBSERVER)
+ax_r.tick_params(axis='y', labelcolor=C_OBSERVER)
+
+ax_R = ax_r.twinx()
+ax_R.plot(df['utc_emit'], R_Mm, color=C_CODATA, linewidth=1.6, zorder=2)
+ax_R.set_ylabel('Earth-Io range  (×10$^6$ km)', color=C_CODATA)
+ax_R.tick_params(axis='y', labelcolor=C_CODATA)
+ax_R.grid(False)
+
+ax_r.set_title(f'Detrended jovicentric eclipse-time residual vs Earth-Io range  '
+               f'(3 cycles, corr = {corr_3y:+.3f})')
+
+ax_r.xaxis.set_major_locator(mdates.MonthLocator(interval=4))
+ax_r.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m'))
+plt.setp(ax_r.get_xticklabels(), rotation=30, ha='right')
+
+ax_r.text(0.005, 0.98,
+          f'baseline:  3 years\n'
+          f'events:    {len(resid)}\n'
+          f'period:    ~399 d (synodic)\n'
+          f'cycles:    {3*365.25/398.884:.2f}',
+          transform=ax_r.transAxes, va='top', ha='left',
+          fontsize=10, family='monospace',
+          bbox=dict(boxstyle='round,pad=0.5', fc='white', ec=C_NEUTRAL, lw=1.0))
+
+fig.savefig(f'{OUT_DIR}/sync_F_resid_vs_range_3cyc.png')
+plt.close(fig)
+print(f"F: 3-cycle correlation = {corr_3y:+.3f}")
+
 # Copy to Attachments
 import shutil
 for letter, name in [('A','residual'), ('B','periodogram'), ('C','folds'),
-                     ('D','freq_map'), ('E','c_numbers')]:
+                     ('D','freq_map'), ('E','c_numbers'),
+                     ('F','resid_vs_range_3cyc')]:
     src = f'{OUT_DIR}/sync_{letter}_{name}.png'
     dst = f'{ATT_DIR}/SyncResid_{letter}_{name}.png'
     shutil.copy(src, dst)
