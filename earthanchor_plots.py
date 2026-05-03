@@ -332,8 +332,17 @@ b, a      = np.polyfit(R_detr, resid, 1)
 c_implied = 1.0 / (1.0/C_TRUE + b)
 print(f"H: linear fit io_resid_detr = a + b*R_detr     b = {b:+.4e} s/km   "
       f"c_implied = {c_implied:,.0f} km/s")
-
 predicted = b * R_detr
+
+# Second comparison curve: prediction at the c value returned by the original
+# Romer joint fit on absolute t_obs (with proper light-time iteration baked in).
+# This is the most different c value among our extracted family (460k–476k).
+C_TOBS = 475_772.0
+b_tobs = 1.0/C_TOBS - 1.0/C_TRUE
+predicted_tobs = b_tobs * R_detr
+corr_tobs = np.corrcoef(predicted_tobs, resid)[0, 1]
+print(f"H: prediction at c = {C_TOBS:,.0f} km/s (joint absolute-t_obs Romer fit) "
+      f"corr = {corr_tobs:+.3f}")
 
 corr_pred = np.corrcoef(predicted, resid)[0, 1]
 
@@ -352,6 +361,13 @@ ax_r.plot(df['utc_emit'], predicted_codata, color='#1a7a3a', linewidth=2.4, line
           label=f'Predicted with $c$ = $c_{{CODATA}}$ = {C_TRUE:,.0f} km/s   '
                 '(heliocentric prediction: zero residual)',
           zorder=3)
+# Prediction at the alternative c value from the original Romer joint fit on
+# absolute t_obs (light-time iteration included).  Same shape, slightly larger
+# amplitude — bounds the range of c the data is consistent with.
+ax_r.plot(df['utc_emit'], predicted_tobs, color='#5e3aa0', linewidth=2.0, linestyle='-.',
+          label=f'Predicted with $c$ = {C_TOBS:,.0f} km/s   '
+                f'(joint absolute-$t_{{obs}}$ Rømer fit, light-time iterated)',
+          zorder=6)
 ax_r.axhline(0, color=C_NEUTRAL, linewidth=0.4, alpha=0.4)
 ax_r.set_xlabel('Eclipse date')
 ax_r.set_ylabel('Detrended io_resid  /  predicted light-time bookkeeping  (seconds)',
@@ -366,8 +382,7 @@ ax_R.set_ylabel('Earth-Io range  (×10$^6$ km)', color=C_CODATA)
 ax_R.tick_params(axis='y', labelcolor=C_CODATA)
 ax_R.grid(False)
 
-ax_r.set_title("Light-time bookkeeping under two values of c:  "
-               f"$c_{{CODATA}}$ predicts zero residual; $c_{{implied}}$ matches observation (corr = {corr_pred:+.3f})")
+ax_r.set_title("Light-time bookkeeping under three values of c:  CODATA (flat), linear-fit, and Rømer joint-fit")
 
 ax_r.xaxis.set_major_locator(mdates.MonthLocator(interval=4))
 ax_r.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m'))
