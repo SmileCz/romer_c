@@ -4,13 +4,18 @@ observed ~200 s synodic-period residual in jovicentric eclipse times?
 Strategy
 --------
 1. Compute the gravitational acceleration Earth exerts on Jupiter and on Io.
-2. The relevant quantity for Io's orbital phase is the *differential* (tidal)
-   acceleration of Io relative to Jupiter: Δa = 2 G M_E r_IJ / r_EJ^3 .
-3. Convert that to a quasi-static along-track displacement and a timing shift.
-4. Repeat for Sun-on-Earth-Moon as the standard calibration system: that
-   perturbation is large, measurable, and incorporated into lunar theory.
-5. Compare the ratio (perturbation / primary grip) for both systems.
-6. Compare the predicted Io timing shift to the observed ~200 s residual.
+2. The relevant quantity for Io's phase is the *differential* (tidal) accel
+   of Io relative to Jupiter:  Δa = 2 G M_E r_IJ / r_EJ^3 .
+3. Convert to a quasi-static displacement and timing shift.
+4. RECIPROCAL: do the same calculation for Jupiter perturbing Earth's Moon.
+   Same physics (outer body perturbing an inner planet-moon pair), same
+   geometric distance r_EJ, just swap M_E <-> M_J and r_IJ <-> r_EM.
+5. Anchor: Sun-on-Earth-Moon, the standard calibration where the analogous
+   third-body perturbation is large, well-measured, and central to lunar
+   theory (Brown / Hill terms: parallactic inequality, evection, variation).
+6. Compare predicted Io timing shift to the observed ~200 s residual, and
+   ask whether the reciprocal Moon signal (which would be much larger) is
+   actually present.
 """
 import numpy as np
 import matplotlib.pyplot as plt
@@ -51,7 +56,19 @@ def earth_on_IoJup(r_EJ):
                 a_J_on_I=a_J_on_I, frac=frac, disp_radial=disp_radial,
                 v_Io=v_Io, dt_along=dt_along)
 
-# ---------- Sun perturbing the Earth-Moon system (calibration) ----------
+# ---------- Jupiter perturbing the Earth-Moon system (RECIPROCAL) ----------
+def jupiter_on_EarthMoon(r_EJ):
+    a_J_on_E   = G * M_J / r_EJ**2                  # direct, on Earth
+    da_tidal   = 2 * G * M_J * r_EM / r_EJ**3       # differential on Moon rel Earth
+    a_E_on_M   = G * M_E / r_EM**2                  # Earth's grip on Moon
+    frac       = da_tidal / a_E_on_M
+    disp       = da_tidal / om_M**2
+    v_M        = om_M * r_EM
+    dt_along   = disp / v_M
+    return dict(a_J_on_E=a_J_on_E, da_tidal=da_tidal, a_E_on_M=a_E_on_M,
+                frac=frac, disp=disp, v_M=v_M, dt_along=dt_along)
+
+# ---------- Sun perturbing the Earth-Moon system (calibration anchor) ----------
 def sun_on_EarthMoon():
     a_S_on_E  = G * M_S / r_ES**2
     da_tidal  = 2 * G * M_S * r_EM / r_ES**3
@@ -66,6 +83,8 @@ def sun_on_EarthMoon():
 opp = earth_on_IoJup(r_EJ_opp)
 mn  = earth_on_IoJup(r_EJ_mean)
 con = earth_on_IoJup(r_EJ_conj)
+JM_opp = jupiter_on_EarthMoon(r_EJ_opp)   # reciprocal at same distance
+JM_mn  = jupiter_on_EarthMoon(r_EJ_mean)
 sm  = sun_on_EarthMoon()
 
 # Acceleration that *would* be required to produce the observed 200 s shift.
@@ -92,7 +111,16 @@ for tag, d in [('opposition', opp), ('mean', mn), ('conjunction', con)]:
     print(f"  {tag:12s}  Δa = {d['da_tidal']:.2e} m/s^2   "
           f"disp = {d['disp_radial']*1e3:.3f} mm   dt = {d['dt_along']*1e9:.3f} ns")
 
-print("\nSun on Earth-Moon system  (calibration benchmark):")
+print("\nRECIPROCAL: Jupiter on Earth-Moon system  (at same Earth-Jupiter opposition distance):")
+print(f"  Direct accel of Jupiter on Earth:           {JM_opp['a_J_on_E']:.3e} m/s^2")
+print(f"  Differential (tidal) accel on Moon rel E:   {JM_opp['da_tidal']:.3e} m/s^2")
+print(f"  Earth's grip on Moon:                       {JM_opp['a_E_on_M']:.3e} m/s^2")
+print(f"  Tidal / Earth ratio:                        {JM_opp['frac']:.3e}")
+print(f"  Quasi-static Moon displacement:             {JM_opp['disp']:.3e} m  ({JM_opp['disp']:.1f} m)")
+print(f"  Implied along-track Moon timing shift:      {JM_opp['dt_along']*1e3:.3f} ms")
+print(f"  Reciprocal Jupiter-on-Moon vs Earth-on-Io:  Jupiter-on-Moon is {JM_opp['frac']/opp['frac']:.2e} x stronger")
+
+print("\nANCHOR: Sun on Earth-Moon system  (a real, measured perturbation):")
 print(f"  Direct accel of Sun on Earth:               {sm['a_S_on_E']:.3e} m/s^2")
 print(f"  Differential (tidal) accel on Moon rel E:   {sm['da_tidal']:.3e} m/s^2")
 print(f"  Earth's grip on Moon:                       {sm['a_E_on_M']:.3e} m/s^2")
@@ -107,10 +135,12 @@ print(f"  Implied required tidal acceleration:        {required_a:.3e} m/s^2")
 print(f"  Earth's actual maximum tidal accel:         {opp['da_tidal']:.3e} m/s^2")
 print(f"  Shortfall factor (required / actual):       {required_a/opp['da_tidal']:.2e}")
 
-print("\nRatio of perturbative strength, both systems:")
-print(f"  Sun on Moon  (Δa / a_primary):              {sm['frac']:.3e}")
-print(f"  Earth on Io  (Δa / a_primary):              {mn['frac']:.3e}")
-print(f"  Sun-on-Moon is stronger by:                 {sm['frac']/mn['frac']:.3e} x")
+print("\nRatio of perturbative strength, all three systems:")
+print(f"  Sun on Moon       (Δa / a_primary):         {sm['frac']:.3e}  (1.13 % — measured in lunar theory)")
+print(f"  Jupiter on Moon   (Δa / a_primary):         {JM_opp['frac']:.3e}  (the RECIPROCAL of Earth-on-Io)")
+print(f"  Earth on Io       (Δa / a_primary):         {opp['frac']:.3e}")
+print(f"\n  Jupiter-on-Moon / Earth-on-Io = {JM_opp['frac']/opp['frac']:.2e}  (Jupiter is heavier, so the reciprocal effect on Moon is stronger)")
+print(f"  Sun-on-Moon / Jupiter-on-Moon = {sm['frac']/JM_opp['frac']:.2e}  (Sun is closer and heavier still)")
 
 # ---------- Plot: orders-of-magnitude comparison ----------
 plt.rcParams.update({
@@ -121,35 +151,38 @@ plt.rcParams.update({
     'axes.labelsize':13,
 })
 
-fig, ax = plt.subplots(figsize=(13, 7))
+fig, ax = plt.subplots(figsize=(13, 8.5))
 labels = [
-    'Sun on Moon\n(known, real perturbation)',
-    'Earth on Io at opposition\n(actual gravitational reach, max)',
-    'Earth on Io\nrequired to explain ~200 s signal',
+    'Sun on Moon\n(known, in lunar theory)',
+    'Jupiter on Moon\n(reciprocal, at opposition)',
+    'Earth on Io\n(at opposition, max)',
+    'Earth on Io required\nto explain ~200 s signal',
 ]
-values = [sm['frac'], opp['frac'], required_a / opp['a_J_on_I']]
-colors = ['#2c7fb8', '#3a3a3a', '#b8001f']
+values = [sm['frac'], JM_opp['frac'], opp['frac'], required_a / opp['a_J_on_I']]
+colors = ['#2c7fb8', '#7a4ea0', '#3a3a3a', '#b8001f']
 
-bars = ax.barh(labels, values, color=colors, edgecolor='black', linewidth=1.0, height=0.55)
+bars = ax.barh(labels, values, color=colors, edgecolor='black', linewidth=1.0, height=0.6)
 ax.set_xscale('log')
 ax.set_xlabel('Tidal perturbation / primary gravitational grip   (log scale)')
-ax.set_title("Gravitational reach: Earth on Io vs Sun on Moon vs what would be needed")
+ax.set_title("Gravitational reach: three real systems vs what would be required to explain the Io signal")
 
 for bar, v in zip(bars, values):
     ax.text(v * 1.4, bar.get_y() + bar.get_height()/2, f'{v:.2e}',
             va='center', ha='left', fontsize=11, fontweight='bold')
 
 ax.axvline(1.0, color='#888', linestyle='--', linewidth=1.0)
-ax.text(1.1, 2.55, '100% of primary grip', color='#888', fontsize=10, va='top')
+ax.text(1.1, 3.6, '100% of primary grip', color='#888', fontsize=10, va='top')
 
-ax.text(0.005, 0.02,
-        f"Earth-on-Io is weaker than Sun-on-Moon by {sm['frac']/mn['frac']:.0e} x.\n"
-        f"To produce the observed 200 s Io residual, Earth's tidal pull would have to be\n"
-        f"{shortfall:.0e} x stronger than it is — equivalent to {shortfall:.0e} Earth masses\n"
-        f"placed where Earth actually sits. Heliocentric gravity does not reach this far.",
-        transform=ax.transAxes, va='bottom', ha='left',
-        fontsize=11, family='monospace',
-        bbox=dict(boxstyle='round,pad=0.5', fc='#fff4e0', ec='#b8001f', lw=1.2))
+# Push annotation below the plot area so it doesn't overlap any bar.
+fig.text(0.06, -0.04,
+        f"Reciprocal check:  if Earth's pull on Io produced a 200 s signal, then Jupiter's pull on Earth's Moon\n"
+        f"(which is {JM_opp['frac']/opp['frac']:.0e} x stronger as a fractional perturbation, by direct calculation) would produce\n"
+        f"a comparably anchored synodic signal in the lunar ephemeris.  None is observed.\n"
+        f"To produce the observed 200 s Io residual, Earth's tidal reach would have to be {shortfall:.0e} x its\n"
+        f"actual value — equivalent to placing {shortfall:.0e} Earth masses where Earth actually sits.",
+        va='top', ha='left',
+        fontsize=10.5, family='monospace',
+        bbox=dict(boxstyle='round,pad=0.55', fc='#fff4e0', ec='#b8001f', lw=1.2))
 
 fig.savefig('/home/alan/claude/romer_c/dyn_earth_influence_bars.png')
 plt.close(fig)
