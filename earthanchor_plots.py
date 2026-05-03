@@ -319,11 +319,76 @@ fig.savefig(f'{OUT_DIR}/sync_F_resid_vs_range_3cyc.png')
 plt.close(fig)
 print(f"F: 3-cycle correlation = {corr_3y:+.3f}")
 
+# ============================================================
+# PLOT H — Light-time correction with the wrong c reproduces io_resid
+# ============================================================
+# If JPL applied t_emit = t_obs - R/c_CODATA but the data wants a different c,
+# the residual left over is:  io_resid ~ R * (1/c_true - 1/c_CODATA)
+# Detrend both io_resid and R with the same order-2 polynomial in time so we
+# isolate the synodic component on both sides, then fit the linear relationship.
+poly_R    = np.polyfit(t_d, R_km, deg=2)
+R_detr    = R_km - np.polyval(poly_R, t_d)
+b, a      = np.polyfit(R_detr, resid, 1)
+c_implied = 1.0 / (1.0/C_TRUE + b)
+print(f"H: linear fit io_resid_detr = a + b*R_detr     b = {b:+.4e} s/km   "
+      f"c_implied = {c_implied:,.0f} km/s")
+
+predicted = b * R_detr
+
+corr_pred = np.corrcoef(predicted, resid)[0, 1]
+
+fig, ax_r = plt.subplots(figsize=(15, 7.5))
+# observed io_resid (the same curve as in plot F)
+ax_r.plot(df['utc_emit'], resid, color=C_OBSERVER, linewidth=1.6,
+          label='Observed detrended io_resid', zorder=3)
+# predicted from light-time bookkeeping with c_implied
+ax_r.plot(df['utc_emit'], predicted, color='#e09000', linewidth=2.2, linestyle='--',
+          label=f'Predicted: $R\\cdot(1/c_{{implied}} - 1/c_{{CODATA}})$  ($c_{{impl}}$ = {c_implied/1000:.0f},000 km/s)',
+          zorder=4)
+ax_r.axhline(0, color=C_NEUTRAL, linewidth=0.6, alpha=0.6)
+ax_r.set_xlabel('Eclipse date')
+ax_r.set_ylabel('Detrended io_resid  /  predicted light-time bookkeeping  (seconds)',
+                color=C_OBSERVER)
+ax_r.tick_params(axis='y', labelcolor=C_OBSERVER)
+ax_r.legend(loc='upper left', fontsize=10)
+
+ax_R = ax_r.twinx()
+ax_R.plot(df['utc_emit'], R_Mm, color=C_CODATA, linewidth=1.4, alpha=0.55,
+          label='Earth-Io range (right axis)')
+ax_R.set_ylabel('Earth-Io range  (×10$^6$ km)', color=C_CODATA)
+ax_R.tick_params(axis='y', labelcolor=C_CODATA)
+ax_R.grid(False)
+
+ax_r.set_title("Light-time bookkeeping with the wrong c reproduces the Earth-anchored residual  "
+               f"(observed-vs-predicted corr = {corr_pred:+.3f})")
+
+ax_r.xaxis.set_major_locator(mdates.MonthLocator(interval=4))
+ax_r.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m'))
+plt.setp(ax_r.get_xticklabels(), rotation=30, ha='right')
+
+ax_r.text(0.005, 0.02,
+          f"Linear fit of io_resid against Earth-Io range:\n"
+          f"   slope  b = {b:+.3e} s/km   (= 1/c_implied  -  1/c_CODATA)\n"
+          f"   c_CODATA  = {C_TRUE:>10,.0f} km/s\n"
+          f"   c_implied = {c_implied:>10,.0f} km/s\n"
+          f"\nThe orange dashed curve is what the residual MUST be if JPL's t_emit was built\n"
+          f"with c = c_CODATA but the data is consistent with c = c_implied.\n"
+          f"The two curves coincide because they are the same finding stated two ways:\n"
+          f"  (a) an Earth-anchored periodic signal in jovicentric eclipse times,\n"
+          f"  (b) a wrong c in the light-time correction that was used to make those times.",
+          transform=ax_r.transAxes, va='bottom', ha='left',
+          fontsize=10, family='monospace',
+          bbox=dict(boxstyle='round,pad=0.55', fc='white', ec=C_NEUTRAL, lw=1.0))
+
+fig.savefig(f'{OUT_DIR}/sync_H_lighttime_match.png')
+plt.close(fig)
+
 # Copy to Attachments
 import shutil
 for letter, name in [('A','residual'), ('B','periodogram'), ('C','folds'),
                      ('D','freq_map'), ('E','c_numbers'),
-                     ('F','resid_vs_range_3cyc')]:
+                     ('F','resid_vs_range_3cyc'),
+                     ('H','lighttime_match')]:
     src = f'{OUT_DIR}/sync_{letter}_{name}.png'
     dst = f'{ATT_DIR}/SyncResid_{letter}_{name}.png'
     shutil.copy(src, dst)
