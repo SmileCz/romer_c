@@ -21,6 +21,23 @@ Reproduces Ole Rømer's 1676 method: time Io's disappearance into Jupiter's shad
 - `ATTEMPTS.md` — log of every approach tried, with results and notes
 - `test_refine.py` — diagnostic for verifying interpolation precision
 
+## Plots
+
+![Light-travel signal](plot_1_light_travel_signal.png)
+The Rømer signal as it appears in the data — light-travel time swings 17.22 minutes between opposition and conjunction.
+
+![chi² landscape](plot_2_chi2_landscape.png)
+Scanning candidate c values: the residual minimum sits at c ≈ 463,000 km/s. CODATA is rejected at ~6σ.
+
+![Residuals comparison](plot_3_residuals_comparison.png)
+Interval residuals after the per-cycle ΔR/c correction, at both c values. Best-fit c gives slightly smaller std, which is what the chi² landscape is detecting.
+
+![Rømer extraction across methods](plot_4_romer_results.png)
+Every method and epoch combination tried. None recover CODATA.
+
+![Direct Δt vs ΔR regression](plot_5_dt_vs_dR.png)
+The fundamental Rømer regression: slope of (interval − period) vs ΔR is 1/c. The data's slope (red) gives c = 463k, not CODATA's slope (blue).
+
 ## What the data shows
 
 Across the 1-year window, Earth-Io range varies from 4.09 AU (Dec 2024 opposition) to 6.16 AU (Jun 2025 conjunction). Light-travel time varies from 34.0 min to 51.3 min — a 17-minute swing. **This is the Rømer signal.** It's clearly present in the spreadsheet (`light_travel_min` column). Comparing eclipses near opposition vs near conjunction directly demonstrates that light takes longer to reach us when Earth is farther from Jupiter.
