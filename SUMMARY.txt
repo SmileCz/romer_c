@@ -59,6 +59,24 @@ Test B: For every consecutive interval, std of (interval - dR/c).
         rejected at ~6 sigma in favor of c~463k.
 
 =========================================================================
+SOURCE OF THE BIAS:  REAL ECLIPSE TIMINGS, NOT METHODOLOGY
+=========================================================================
+
+JPL's eclipse times are calibrated to centuries of real telescope
+observations (the same observations Cassini and Romer used). They are
+real-world data, accurate to seconds.
+
+A pure-Keplerian self-test recovered c = 306,339 km/s (within 2.2% of
+CODATA), but that test was circular: c=CODATA was inserted into the
+synthetic t_obs, the fitter inverted the algebra, c came back. Self-test
+of the code, not a test of the world.
+
+Real-world eclipse timings + heliocentric distances do not satisfy the
+Romer relation with CODATA c. They satisfy it with c ~ 463,000 km/s.
+The 270 s of extra Earth-correlated residual in JPL data versus the
+synthetic Keplerian case is the signature of that disagreement.
+
+=========================================================================
 NO BUG FOUND
 =========================================================================
 

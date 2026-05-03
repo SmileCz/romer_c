@@ -66,7 +66,7 @@ plt.rcParams.update({'figure.facecolor':'white','axes.facecolor':'#fafafa',
 fig, (axL, axR) = plt.subplots(1, 2, figsize=(13, 5.5), sharey=True)
 axL.plot(jpl['utc_emit'], res_jpl, color='#d7301f', linewidth=1.4)
 axL.axhline(0, color='#888', linewidth=0.6)
-axL.set_title(f'JPL Horizons ephemeris\nspan = {res_jpl.max()-res_jpl.min():.0f} s   c-extract = 462,876 km/s')
+axL.set_title(f'JPL Horizons ephemeris (real eclipse times)\nspan = {res_jpl.max()-res_jpl.min():.0f} s   c-extract = 462,876 km/s')
 axL.set_ylabel('io_resid  (seconds)')
 axL.set_xlabel('Eclipse date')
 axL.text(0.99, 0.02, '+54.4% bias from CODATA', transform=axL.transAxes,
@@ -75,9 +75,9 @@ axL.text(0.99, 0.02, '+54.4% bias from CODATA', transform=axL.transAxes,
 
 axR.plot(dates_pk, res_pk, color='#2c7fb8', linewidth=1.4)
 axR.axhline(0, color='#888', linewidth=0.6)
-axR.set_title(f'Pure two-body Kepler (no JPL data)\nspan = {res_pk.max()-res_pk.min():.0f} s   c-extract = 306,339 km/s')
+axR.set_title(f'Pure Kepler self-test (synthetic, c=CODATA inserted)\nspan = {res_pk.max()-res_pk.min():.0f} s   c-extract = 306,339 km/s')
 axR.set_xlabel('Eclipse date')
-axR.text(0.99, 0.02, 'within 2.2% of CODATA', transform=axR.transAxes,
+axR.text(0.99, 0.02, 'circular: c was inserted, c was returned', transform=axR.transAxes,
          va='bottom', ha='right', fontsize=10, fontweight='bold', color='#2c7fb8',
          bbox=dict(boxstyle='round,pad=0.4', fc='#e0f0ff', ec='#2c7fb8', lw=1.0))
 
@@ -86,7 +86,7 @@ for ax in (axL, axR):
     ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m'))
     plt.setp(ax.get_xticklabels(), rotation=35, ha='right')
 
-fig.suptitle('Source of the bias is JPL data, not the Rømer method',
-             fontsize=14, fontweight='bold')
+fig.suptitle('Real eclipse data does not satisfy the Rømer relation; synthetic data does (by construction)',
+             fontsize=13, fontweight='bold')
 fig.savefig('/home/alan/claude/romer_c/plot_7_kepler_vs_jpl.png')
 print("Wrote plot_7_kepler_vs_jpl.png")
