@@ -3,6 +3,25 @@ Range: 2024-09-01 to 2025-09-01 (Jupiter opposition 2024-12-07)
 Immersions: 206   Emersions: 206
 
 =========================================================================
+KEY DISTINCTION:  17-min signal vs c extraction
+=========================================================================
+
+The 17.22-min light-travel "signal" in plot 1 is computed as R/c with
+c = CODATA inserted by hand. It is a tautology, not a measurement. Any
+pipeline that adds R/c to event times will plot back the same R/c.
+
+The actual c-extraction is the slope of the (interval residual) vs
+(ΔR per cycle) regression. That slope is the Romer measurement. It
+returns c ~ 463,000 km/s, not CODATA.
+
+Plot 6 shows both side by side:
+  Left  (computed): cumulative R/c drift = 1033 s span (with CODATA in)
+  Right (measured): cumulative interval residual =  681 s span (data)
+
+The measured drift is ~66% of the computed drift, which is why the
+slope-derived c is ~150% of CODATA.
+
+=========================================================================
 RESULT
 =========================================================================
 

@@ -79,7 +79,12 @@ ax.annotate(f'{ltm[i_max]:.2f} min\n(conjunction, R={R_AU[i_max]:.2f} AU)',
 
 ax.set_xlabel('Eclipse date (UTC)')
 ax.set_ylabel('Earth-Io light-travel time  (minutes)')
-ax.set_title(f'Rømer signal: light-travel time over 1 year   (swing = {ltm[i_max]-ltm[i_min]:.2f} min)')
+ax.set_title(f'Predicted Rømer signal (R/c with c = CODATA inserted)   not a measurement')
+ax.text(0.99, 0.02,
+        f'This curve is R/c computed with c = 299,792 km/s.\n'
+        f'It restates the assumed value of c. It does not derive it.',
+        transform=ax.transAxes, va='bottom', ha='right', fontsize=9, family='monospace',
+        bbox=dict(boxstyle='round,pad=0.5', fc='#fff4e0', ec=ACCENT_FIT, lw=1.0))
 ax.xaxis.set_major_locator(mdates.MonthLocator(interval=1))
 ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m'))
 plt.setp(ax.get_xticklabels(), rotation=35, ha='right')
@@ -213,10 +218,64 @@ ax.axvline(0, color='#aaaaaa', linewidth=0.6, linestyle=':')
 
 ax.set_xlabel('ΔR  per cycle  (×10⁶ km)')
 ax.set_ylabel('Interval residual after best period  (seconds)')
-ax.set_title('Direct Rømer regression: slope of (Δt vs ΔR) gives 1/c')
+ax.set_title('Direct Rømer regression: data scatter favours c = 463k, not CODATA')
 ax.legend(loc='upper left')
+ax.text(0.99, 0.02,
+        f'This IS a measurement.  Slope of the actual\n'
+        f'eclipse-interval data, no c assumed upstream.',
+        transform=ax.transAxes, va='bottom', ha='right', fontsize=9, family='monospace',
+        bbox=dict(boxstyle='round,pad=0.5', fc='#e0f0ff', ec=ACCENT_TRUE, lw=1.0))
 fig.savefig('/home/alan/claude/romer_c/plot_5_dt_vs_dR.png')
 plt.close(fig)
+
+# ============================================================
+# PLOT 6 — Side-by-side: assumed vs measured.  This is the punchline.
+# Two panels with identical axes, one showing R/c (CODATA inserted),
+# the other showing the data slope.  The contradiction is visual.
+# ============================================================
+fig, (axL, axR) = plt.subplots(1, 2, figsize=(13, 5.5), sharey=False)
+
+# LEFT: tautology — what c=CODATA implies for cumulative drift
+n_full = n_arr
+R_km_full = R_km
+R_centered = R_km_full - R_km_full.mean()
+drift_codata = R_centered / C_TRUE         # seconds, what CODATA predicts
+axL.plot(df['utc_obs'], drift_codata, color=ACCENT_TRUE, linewidth=2.0)
+axL.set_title('Predicted drift if c = CODATA inserted')
+axL.set_ylabel('Cumulative R/c drift  (seconds)')
+axL.set_xlabel('Eclipse date')
+axL.text(0.50, 0.93, f'Span: {drift_codata.max()-drift_codata.min():.0f} s   ({(drift_codata.max()-drift_codata.min())/60:.2f} min)',
+         transform=axL.transAxes, ha='center', fontsize=11, fontweight='bold', color=ACCENT_TRUE,
+         bbox=dict(boxstyle='round,pad=0.4', fc='white', ec=ACCENT_TRUE, lw=1.2))
+axL.text(0.99, 0.02, 'COMPUTED.  c=CODATA was inserted to\nproduce this curve.  Tautology.',
+         transform=axL.transAxes, va='bottom', ha='right', fontsize=9, family='monospace',
+         bbox=dict(boxstyle='round,pad=0.4', fc='#fff4e0', ec=ACCENT_FIT, lw=1.0))
+
+# RIGHT: measurement — what the data's actual eclipse intervals integrate to
+# Cumulative residual = (t_obs - T0 - P_best*n) where P_best comes from joint fit
+P_best_s = P_best   # seconds (already computed above)
+T0_best_s = (t_obs - P_best_s * n_full).mean()
+cum_resid = t_obs - (T0_best_s + P_best_s * n_full)
+cum_resid -= cum_resid.mean()  # center
+axR.plot(df['utc_obs'], cum_resid, color=ACCENT_FIT, linewidth=2.0)
+axR.set_title('Measured drift in actual eclipse intervals')
+axR.set_ylabel('Cumulative timing residual  (seconds)')
+axR.set_xlabel('Eclipse date')
+axR.text(0.50, 0.93, f'Span: {cum_resid.max()-cum_resid.min():.0f} s   ({(cum_resid.max()-cum_resid.min())/60:.2f} min)',
+         transform=axR.transAxes, ha='center', fontsize=11, fontweight='bold', color=ACCENT_FIT,
+         bbox=dict(boxstyle='round,pad=0.4', fc='white', ec=ACCENT_FIT, lw=1.2))
+axR.text(0.99, 0.02, 'MEASURED.  Slope of this curve vs R\ngives c = 463k, not CODATA.',
+         transform=axR.transAxes, va='bottom', ha='right', fontsize=9, family='monospace',
+         bbox=dict(boxstyle='round,pad=0.4', fc='#e0f0ff', ec=ACCENT_TRUE, lw=1.0))
+
+for ax in (axL, axR):
+    ax.xaxis.set_major_locator(mdates.MonthLocator(interval=2))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m'))
+    plt.setp(ax.get_xticklabels(), rotation=35, ha='right')
+fig.suptitle('Tautology vs measurement — same axes, different curves', fontsize=14, fontweight='bold')
+fig.savefig('/home/alan/claude/romer_c/plot_6_assumed_vs_measured.png')
+plt.close(fig)
+
 import os
 if os.path.exists('/home/alan/claude/romer_c/plot_5_lt_vs_range.png'):
     os.remove('/home/alan/claude/romer_c/plot_5_lt_vs_range.png')
@@ -227,6 +286,7 @@ print("  plot_2_chi2_landscape.png")
 print("  plot_3_residuals_comparison.png")
 print("  plot_4_romer_results.png")
 print("  plot_5_dt_vs_dR.png")
+print("  plot_6_assumed_vs_measured.png")
 print(f"\nKey numbers in plots:")
 print(f"  Romer signal: {ltm.max()-ltm.min():.2f} min ({(ltm.max()-ltm.min())*60:.1f} s)")
 print(f"  Best-fit c:   {c_best:,.0f} km/s   (std {std_best:.3f} s)")

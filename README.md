@@ -23,8 +23,8 @@ Reproduces Ole Rømer's 1676 method: time Io's disappearance into Jupiter's shad
 
 ## Plots
 
-![Light-travel signal](plot_1_light_travel_signal.png)
-The Rømer signal as it appears in the data — light-travel time swings 17.22 minutes between opposition and conjunction.
+![Light-travel signal — computed, not measured](plot_1_light_travel_signal.png)
+The 17.22-min "Rømer signal" computed by inserting c = CODATA into R/c. This is the prediction with the answer pre-supplied. It is not a measurement of c. See plot 5 and plot 6 for the actual data-derived measurement.
 
 ![chi² landscape](plot_2_chi2_landscape.png)
 Scanning candidate c values: the residual minimum sits at c ≈ 463,000 km/s. CODATA is rejected at ~6σ.
@@ -36,7 +36,10 @@ Interval residuals after the per-cycle ΔR/c correction, at both c values. Best-
 Every method and epoch combination tried. None recover CODATA.
 
 ![Direct Δt vs ΔR regression](plot_5_dt_vs_dR.png)
-The fundamental Rømer regression: slope of (interval − period) vs ΔR is 1/c. The data's slope (red) gives c = 463k, not CODATA's slope (blue).
+The fundamental Rømer regression. Slope of (interval − period) vs ΔR is 1/c. The data's slope (red) gives c = 463k. CODATA's slope (blue) is steeper than the data exhibits.
+
+![Tautology vs measurement](plot_6_assumed_vs_measured.png)
+Side by side. Left: cumulative R/c drift computed with CODATA inserted = 1033 s. Right: cumulative residual of actual eclipse intervals = 681 s. Same axes, different curves. The measured drift is ~66% of what the model predicts.
 
 ## What the data shows
 

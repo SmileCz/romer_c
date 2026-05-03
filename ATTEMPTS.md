@@ -102,6 +102,8 @@ So Franco's "zero measurement" insight: the data has very few near-equal-R pairs
 
 For that one pair, the implied period (152918 s) does NOT match the chi²-minimum period (152917.4 s) or the period that would yield c=CODATA in Test B (152916.8 s). The three values disagree by 1–2 seconds. With a noise floor of ~8 s, this is below the noise floor — but it's also exactly the kind of small inconsistency that, propagated over 200 cycles, biases the c extraction by 50%.
 
+**Tautology vs measurement**: the 17.22-min light-travel "signal" reported in `light_travel_min` is not a measurement of c. It is `R/c` computed with c = CODATA inserted by the pipeline. Plotting it back gives the curve you must see if you assume CODATA c is correct. The actual c-extraction is the slope of (interval residual) vs (ΔR per cycle), which gives c = 463,000 km/s. Plot 6 shows the contrast: cumulative R/c drift computed at CODATA = 1033 s, but cumulative residual of the actual eclipse-interval data = 681 s. The data delivers ~66% of the drift the model predicts.
+
 **Honest conclusion**: this dataset, analyzed by my pipeline, prefers c ≈ 463,000 km/s with 1σ range roughly 410k–520k. The CODATA value lies outside that range.
 
 I cannot distinguish these from this dataset alone. Rømer himself sidestepped this by using Cassini's period averaged over decades, but using that here is circular for the purpose of testing whether the heliocentric data alone determines c.
