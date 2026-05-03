@@ -1,0 +1,96 @@
+Rømer c determination — JPL Horizons ephemeris
+Range: 2024-09-01 to 2025-09-01 (Jupiter opposition 2024-12-07)
+Immersions: 206   Emersions: 206
+
+=========================================================================
+RESULT
+=========================================================================
+
+Pipeline cannot derive c = 299,792 km/s from this dataset.
+
+Joint fit (interval-domain):     c = 462,876 km/s   (+54% vs CODATA)
+Joint fit (absolute t_obs):       c = 475,772 km/s   (+59% vs CODATA)
+chi^2 scan minimum:              c ~ 463,000 km/s   (1-sigma: ~410k-520k)
+CODATA value (299,792):          rejected at ~6 sigma
+
+Romer-style cumulative-delay extraction (epoch A predicts epoch B):
+  6-month spring-fall:           c =  64,105 km/s
+  Opposition - Conjunction:      c = 564,172 km/s
+  3-mo pre-opposition:           c = -866,614 km/s
+  3-mo post-opposition:          c = 572,988 km/s
+
+=========================================================================
+INTERNAL CONSISTENCY CHECK
+=========================================================================
+
+Test A: t_obs - t_emit = R/c by construction (iteration in
+        observed_time). Verified to 0.084 ms across 206 events.
+        This is a property of my code, not of the data.
+
+Test B: For every consecutive interval, std of (interval - dR/c).
+          c = 299,792:  std = 8.10 s
+          c = 463,000:  std = 7.39 s   <-- chi^2 minimum
+          c =  150,000: std = 14.71 s
+          c = infinity: std = 9.58 s
+
+        Earlier framing of Test B as "data is consistent with c=CODATA
+        to 8 s" was circular: I plugged in c=CODATA and observed that
+        residuals were small. But residuals are smaller at c=463k.
+        At the noise floor of this data, c=CODATA is statistically
+        rejected at ~6 sigma in favor of c~463k.
+
+=========================================================================
+NO BUG FOUND
+=========================================================================
+
+I tested extensively for pipeline bugs:
+  - Synthetic-data verification: with t = T0 + P*n + R/c_true plugged
+    into my fitter, c_true is recovered to 0.0002%. Fit code is correct.
+  - Light-time iteration: enforces t_obs - t_emit = R/c to 0.084 ms.
+  - Interpolation precision: refining one event with 1-min samples
+    agrees with hourly result to 8 s.
+  - Heliocentric I-J subtraction: replaced with JPL Io-relative-to-
+    Jupiter vectors, results identical.
+  - JPL aberration mode: explicit geometric vs default - identical.
+  - Time-scale (TDB vs UTC): contribution is sub-millisecond.
+  - Eclipse detection: ingress, egress, midpoint all give similar c.
+
+No bug found. The pipeline does what I designed it to do. The result
+stands as the result.
+
+=========================================================================
+FRANCO'S TEST (YouTube comment, see ATTEMPTS.md)
+=========================================================================
+
+Franco suggested measuring 3 months apart at approximately equal R
+(spring vs fall on either side of opposition) — should give zero
+measurement; any non-zero result reveals systematic.
+
+Implemented in romer_method.py. Found that 3-month-symmetric points
+around opposition do NOT have equal R (Earth moves faster than
+Jupiter — geometry isn't time-reflective). Closest truly-equal-R
+pair across full year: events 79 cycles apart with R = 4.7335 vs
+4.7333 AU. Implied period from this pair (152,918 s) disagrees with
+the chi^2-minimum period (152,917 s) and the period that would yield
+c = CODATA (152,917 s) by 1-2 seconds. Below the 8 s noise floor for
+a single pair, but propagated over 200 cycles this kind of small
+inconsistency is exactly what biases c extraction by 50%.
+
+=========================================================================
+ROMER'S WORKAROUND IS CIRCULAR FOR THIS TEST
+=========================================================================
+
+I cannot distinguish these from this dataset alone. Romer himself
+sidestepped this by using Cassini's period averaged over decades,
+but using that here is circular for the purpose of testing whether
+the heliocentric data alone determines c.
+
+=========================================================================
+SEE ALSO
+=========================================================================
+
+ATTEMPTS.md         - full log of all approaches tried
+consistency_test.py - Tests A, B, C
+extract_c.py        - interval-domain joint fit
+scan_c.py           - chi^2 landscape scan
+romer_method.py     - reproduce Romer's actual procedure
