@@ -340,12 +340,19 @@ corr_pred = np.corrcoef(predicted, resid)[0, 1]
 fig, ax_r = plt.subplots(figsize=(15, 7.5))
 # observed io_resid (the same curve as in plot F)
 ax_r.plot(df['utc_emit'], resid, color=C_OBSERVER, linewidth=1.6,
-          label='Observed detrended io_resid', zorder=3)
-# predicted from light-time bookkeeping with c_implied
-ax_r.plot(df['utc_emit'], predicted, color='#e09000', linewidth=2.2, linestyle='--',
-          label=f'Predicted: $R\\cdot(1/c_{{implied}} - 1/c_{{CODATA}})$  ($c_{{impl}}$ = {c_implied/1000:.0f},000 km/s)',
-          zorder=4)
-ax_r.axhline(0, color=C_NEUTRAL, linewidth=0.6, alpha=0.6)
+          label='Observed detrended io_resid', zorder=4)
+# predicted from light-time bookkeeping with c_implied (matches observation)
+ax_r.plot(df['utc_emit'], predicted, color='#e09000', linewidth=2.4, linestyle='--',
+          label=f'Predicted with $c$ = $c_{{implied}}$ = {c_implied:,.0f} km/s   '
+                f'(slope $1/c_{{impl}} - 1/c_{{CODATA}}$)',
+          zorder=5)
+# predicted from light-time bookkeeping with c = c_CODATA (heliocentric prediction)
+predicted_codata = np.zeros_like(predicted)   # by construction: R*(1/c_CODATA - 1/c_CODATA) = 0
+ax_r.plot(df['utc_emit'], predicted_codata, color='#1a7a3a', linewidth=2.4, linestyle=':',
+          label=f'Predicted with $c$ = $c_{{CODATA}}$ = {C_TRUE:,.0f} km/s   '
+                '(heliocentric prediction: zero residual)',
+          zorder=3)
+ax_r.axhline(0, color=C_NEUTRAL, linewidth=0.4, alpha=0.4)
 ax_r.set_xlabel('Eclipse date')
 ax_r.set_ylabel('Detrended io_resid  /  predicted light-time bookkeeping  (seconds)',
                 color=C_OBSERVER)
@@ -359,8 +366,8 @@ ax_R.set_ylabel('Earth-Io range  (×10$^6$ km)', color=C_CODATA)
 ax_R.tick_params(axis='y', labelcolor=C_CODATA)
 ax_R.grid(False)
 
-ax_r.set_title("Light-time bookkeeping with the wrong c reproduces the Earth-anchored residual  "
-               f"(observed-vs-predicted corr = {corr_pred:+.3f})")
+ax_r.set_title("Light-time bookkeeping under two values of c:  "
+               f"$c_{{CODATA}}$ predicts zero residual; $c_{{implied}}$ matches observation (corr = {corr_pred:+.3f})")
 
 ax_r.xaxis.set_major_locator(mdates.MonthLocator(interval=4))
 ax_r.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m'))
@@ -369,13 +376,12 @@ plt.setp(ax_r.get_xticklabels(), rotation=30, ha='right')
 ax_r.text(0.005, 0.02,
           f"Linear fit of io_resid against Earth-Io range:\n"
           f"   slope  b = {b:+.3e} s/km   (= 1/c_implied  -  1/c_CODATA)\n"
-          f"   c_CODATA  = {C_TRUE:>10,.0f} km/s\n"
-          f"   c_implied = {c_implied:>10,.0f} km/s\n"
-          f"\nThe orange dashed curve is what the residual MUST be if JPL's t_emit was built\n"
-          f"with c = c_CODATA but the data is consistent with c = c_implied.\n"
-          f"The two curves coincide because they are the same finding stated two ways:\n"
-          f"  (a) an Earth-anchored periodic signal in jovicentric eclipse times,\n"
-          f"  (b) a wrong c in the light-time correction that was used to make those times.",
+          f"   c_CODATA  = {C_TRUE:>10,.0f} km/s   --> heliocentric prediction is the green dotted line at zero\n"
+          f"   c_implied = {c_implied:>10,.0f} km/s   --> orange dashed line, coincides with observation\n"
+          f"\nThe Earth-anchored periodic signal in jovicentric eclipse times (red) and the\n"
+          f"wrong c in the light-time correction that built those times (orange) are the\n"
+          f"same finding stated in two different coordinate systems.  The heliocentric\n"
+          f"prediction (green) is a flat zero by construction and is contradicted by the data.",
           transform=ax_r.transAxes, va='bottom', ha='left',
           fontsize=10, family='monospace',
           bbox=dict(boxstyle='round,pad=0.55', fc='white', ec=C_NEUTRAL, lw=1.0))
