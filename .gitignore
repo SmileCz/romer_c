@@ -1,0 +1,11 @@
+# Logs
+*.log
+
+# Python caches
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Editor / OS
+.DS_Store
+*.swp
