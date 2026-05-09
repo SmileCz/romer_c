@@ -1,0 +1,173 @@
+% ============================================================
+% Earth-Anchored Signals — eye-candy LaTeX preamble
+% ============================================================
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{eso-pic}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{caption}
+\usepackage{ragged2e}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{fontspec}
+\usepackage{etoolbox}
+\usepackage{hyperref}
+
+% --- Color palette: deep space + amber accent ---
+\definecolor{spaceblack}{HTML}{0B0F1A}
+\definecolor{spaceblue}{HTML}{1F3A68}
+\definecolor{spaceaccent}{HTML}{E8B549}
+\definecolor{spacered}{HTML}{C0392B}
+\definecolor{spacegreen}{HTML}{1A7A3A}
+\definecolor{spacegrey}{HTML}{4A5568}
+\definecolor{spacelight}{HTML}{F5F1E8}
+\definecolor{rulecolor}{HTML}{2C3E50}
+
+% --- Hyperlinks ---
+\hypersetup{
+  colorlinks=true,
+  linkcolor=spaceblue,
+  citecolor=spaceblue,
+  urlcolor=spaceaccent,
+  filecolor=spaceblue,
+  pdftitle={Earth-Anchored Signals in Galilean Eclipse Timings},
+  pdfauthor={SpaceAudits / Aether Cosmology Research Group},
+  pdfsubject={Cross-moon dispersion in modern Romer extraction},
+  pdfkeywords={Romer, Galilean satellites, Earth-anchored signal, JPL ephemeris}
+}
+
+% --- Section styling ---
+\titleformat{\section}
+  {\Large\bfseries\color{spaceblue}}
+  {\thesection}{0.6em}{}
+  [{\vspace{2pt}{\color{spaceaccent}\hrule height 1.2pt}}]
+
+\titleformat{\subsection}
+  {\large\bfseries\color{spaceblue}}
+  {\thesubsection}{0.6em}{}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{spacegrey}}
+  {\thesubsubsection}{0.6em}{}
+
+% --- Spacing ---
+\titlespacing*{\section}{0pt}{1.6em}{0.7em}
+\titlespacing*{\subsection}{0pt}{1.2em}{0.4em}
+
+% --- Widow / orphan controls (prevent single-line stragglers across pages) ---
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+
+% --- Page geometry headers / footers ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{spacegrey}Earth-Anchored Signals}
+\fancyhead[R]{\small\color{spacegrey}\thepage}
+\fancyfoot[C]{\small\color{spacegrey}SpaceAudits.NET\ \,$\cdot$\ \,Aether Cosmology Research Group\ \,$\cdot$\ \,2026}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{{\color{rulecolor}\hrule width\headwidth height\headrulewidth\vskip-\headrulewidth}}
+% Footrule disabled because the page watermark sits in the footer corner
+% and the rule was clipping into the ACRG logo. The centered footer text
+% stands on its own without a rule.
+\renewcommand{\footrule}{}
+
+% --- Custom callout boxes ---
+\newtcolorbox{keyclaim}[1][]{
+  enhanced,
+  colback=spacelight,
+  colframe=spaceaccent,
+  arc=2mm,
+  boxrule=1.2pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  title=\textbf{\textcolor{spaceblack}{Key Claim}},
+  fonttitle=\bfseries,
+  coltitle=spaceblack,
+  attach boxed title to top left={xshift=8pt, yshift=-7pt},
+  boxed title style={
+    colback=spaceaccent,
+    colframe=spaceaccent,
+    arc=1mm,
+  },
+  #1
+}
+
+\newtcolorbox{databox}[1][]{
+  enhanced,
+  colback=white,
+  colframe=spaceblue,
+  arc=2mm,
+  boxrule=1.0pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  title=\textbf{\textcolor{white}{Data}},
+  fonttitle=\bfseries,
+  coltitle=white,
+  attach boxed title to top left={xshift=8pt, yshift=-7pt},
+  boxed title style={
+    colback=spaceblue,
+    colframe=spaceblue,
+    arc=1mm,
+  },
+  #1
+}
+
+\newtcolorbox{rulingbox}[1][]{
+  enhanced,
+  colback=white,
+  colframe=spacered,
+  arc=2mm,
+  boxrule=1.2pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  title=\textbf{\textcolor{white}{Rules out}},
+  fonttitle=\bfseries,
+  coltitle=white,
+  attach boxed title to top left={xshift=8pt, yshift=-7pt},
+  boxed title style={
+    colback=spacered,
+    colframe=spacered,
+    arc=1mm,
+  },
+  #1
+}
+
+\newtcolorbox{quotebox}[1][]{
+  enhanced,
+  colback=spacelight,
+  colframe=spacegrey,
+  arc=2mm,
+  boxrule=0.6pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt,
+  fontupper=\itshape,
+  #1
+}
+
+% --- Caption styling ---
+\captionsetup{
+  font={small,it,color=spacegrey},
+  labelfont={bf,color=spaceblue},
+  labelsep=period,
+  justification=raggedright,
+  singlelinecheck=false
+}
+
+% --- Table rule color ---
+\arrayrulecolor{rulecolor}
+
+% --- Code block style ---
+\definecolor{codebg}{HTML}{F8F9FA}
+% Pandoc inserts \passthrough for inline code
+\providecommand{\passthrough}[1]{#1}
+
+% --- Aether Cosmology Research Group watermark on every page (bottom right) ---
+\AddToShipoutPictureBG{%
+  \AtPageLowerLeft{%
+    \hspace*{\dimexpr\paperwidth-1.10in\relax}%
+    \raisebox{0.30in}{\includegraphics[width=0.62in]{aether_cosmology_logo.png}}%
+  }%
+}
