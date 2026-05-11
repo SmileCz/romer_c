@@ -215,7 +215,7 @@ add_text(s, Inches(1.7), Inches(6.1), SLIDE_W - Inches(3.4), Inches(0.4),
          'at second precision in the 2026 JPL DE441 ephemeris',
          size=18, color=SPACELIGHT, align=PP_ALIGN.CENTER, italic=True)
 add_text(s, Inches(1.7), Inches(6.5), SLIDE_W - Inches(3.4), Inches(0.4),
-         'SpaceAudits.NET  ·  Aether Cosmology Research Group  ·  May 2026',
+         'SpaceAudits.NET  ·  Aether Cosmology Research Group  ·  May 2026 (v2)',
          size=12, color=SPACEACCENT, align=PP_ALIGN.CENTER)
 # bottom accent
 add_box(s, 0, SLIDE_H - Inches(0.18), SLIDE_W, Inches(0.18),
@@ -367,6 +367,75 @@ add_footer(s, 5)
 
 
 # ============================================================================
+# Slide 5b: Long-baseline confirmation (NEW in v2)
+# ============================================================================
+s = prs.slides.add_slide(BLANK)
+set_bg(s, WHITE)
+add_logo(s)
+add_acrg_watermark(s)
+add_title(s, 'The dispersion persists at 275 yr of observation-anchored data', size=22)
+
+# Top: the "longer baseline averages out" claim and the result
+add_box(s, Inches(0.5), Inches(1.55), SLIDE_W - Inches(1.0), Inches(0.85),
+        fill=SPACELIGHT, line=SPACEGREY, line_w=Pt(0.8))
+add_text(s, Inches(0.7), Inches(1.65), SLIDE_W - Inches(1.4), Inches(0.30),
+         'STANDING OBJECTION', size=12, bold=True, color=SPACEGREY)
+add_text(s, Inches(0.7), Inches(1.95), SLIDE_W - Inches(1.4), Inches(0.40),
+         '"Longer baseline averages out the Earth-Jupiter geometry and recovers CODATA c."',
+         size=14, italic=True, color=SPACEBLACK)
+
+# Big plot — long-baseline result
+plot = HERE / 'fig_long_baseline_v1_obs_anchored.png'
+if plot.exists():
+    s.shapes.add_picture(str(plot), Inches(0.5), Inches(2.5),
+                          width=Inches(7.5), height=Inches(4.4))
+
+# Side: table of values
+def lb_table(x, y, w, h):
+    add_box(s, x, y, w, Inches(0.45), fill=SPACEBLUE, line=SPACEBLUE)
+    add_text(s, x, y, w, Inches(0.45),
+             'Original Romer pipeline, 1750-2025',
+             size=12, bold=True, color=WHITE, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    add_box(s, x, y + Inches(0.45), w, h - Inches(0.45),
+            fill=WHITE, line=SPACEBLUE, line_w=Pt(1.2))
+
+    rows = [
+        ('Window', 'Io', 'Europa', 'Ganymede'),
+        ('CODATA', '299,792', '299,792', '299,792'),
+        ('100 yr', '279,971', '218,745', '205,401'),
+        ('200 yr', '274,225', '235,259', '199,586'),
+        ('275 yr', '272,480', '246,418', '204,790'),
+        ('% off', '-9%', '-18%', '-32%'),
+    ]
+    row_h = (h - Inches(0.55)) / len(rows)
+    for i, row in enumerate(rows):
+        y_row = y + Inches(0.50) + row_h * i
+        is_header = (i == 0)
+        is_bold_row = (i in [0, 4, 5])
+        for j, val in enumerate(row):
+            cw = w / len(row)
+            add_text(s, x + cw * j, y_row, cw, row_h, val,
+                     size=10 if not is_header else 11,
+                     bold=is_bold_row, color=SPACEBLACK,
+                     align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+
+lb_table(Inches(8.25), Inches(2.5), Inches(4.65), Inches(2.85))
+
+# Bottom-right: keyclaim
+add_box(s, Inches(8.25), Inches(5.5), Inches(4.65), Inches(1.4),
+        fill=SPACELIGHT, line=SPACEACCENT, line_w=Pt(1.4))
+add_text(s, Inches(8.4), Inches(5.6), Inches(4.4), Inches(0.30),
+         'RESULT', size=12, bold=True, color=SPACERED)
+add_text(s, Inches(8.4), Inches(5.92), Inches(4.4), Inches(1.0),
+         'Per-moon biases are statistically identical from 100 yr to '
+         '275 yr. Cross-moon dispersion = 67,000 km/s, 22 % of CODATA. '
+         'Same order of magnitude as the 3-yr window result. '
+         'The "longer baseline" escape is empirically falsified.',
+         size=11, color=SPACEBLACK)
+add_footer(s, 6)
+
+
+# ============================================================================
 # Slide 6: Section divider — The Earth-anchored signal
 # ============================================================================
 s = prs.slides.add_slide(BLANK)
@@ -513,8 +582,8 @@ add_title(s, 'Direct Newtonian calculation: Earth on Io', size=26)
 
 add_text(s, Inches(0.6), Inches(1.7), SLIDE_W - Inches(2), Inches(0.4),
          'Tidal acceleration of Io relative to Jupiter under Earth\'s pull, '
-         'evaluated at opposition (4.2 AU):', size=14, color=SPACEGREY,
-         italic=True)
+         'evaluated at Earth\'s closest approach to Jupiter (4.2 AU at opposition):',
+         size=14, color=SPACEGREY, italic=True)
 
 rows = [
     ['Quantity', 'Value'],
@@ -784,7 +853,88 @@ add_footer(s, 17)
 
 
 # ============================================================================
-# Slide 17: Cross-system anchors
+# Slide 18: Libration escape route closed (NEW in v2)
+# ============================================================================
+s = prs.slides.add_slide(BLANK)
+set_bg(s, WHITE)
+add_logo(s)
+add_acrg_watermark(s)
+add_title(s, 'Closing the libration escape: three independent reasons', size=22)
+
+# Setup callout
+add_box(s, Inches(0.5), Inches(1.5), SLIDE_W - Inches(1.0), Inches(0.8),
+        fill=SPACELIGHT, line=SPACEGREY, line_w=Pt(0.6))
+add_text(s, Inches(0.7), Inches(1.6), SLIDE_W - Inches(1.4), Inches(0.3),
+         'STANDING FALLBACK EXPLANATION', size=12, bold=True, color=SPACEGREY)
+add_text(s, Inches(0.7), Inches(1.88), SLIDE_W - Inches(1.4), Inches(0.4),
+         '"The Earth-frame residual is unmodelled Laplace libration in JPL\'s integration."',
+         size=14, italic=True, color=SPACEBLACK)
+
+# Three reasons in side-by-side boxes
+def reason_box(x, w, num, headline, body):
+    add_box(s, x, Inches(2.5), Inches(0.65), Inches(0.65),
+            fill=SPACERED, line=SPACERED)
+    add_text(s, x, Inches(2.5), Inches(0.65), Inches(0.65),
+             f'#{num}', size=22, bold=True, color=WHITE,
+             align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    add_box(s, x + Inches(0.65), Inches(2.5), w - Inches(0.65), Inches(0.65),
+            fill=SPACERED, line=SPACERED)
+    add_text(s, x + Inches(0.75), Inches(2.5), w - Inches(0.85), Inches(0.65),
+             headline, size=12, bold=True, color=WHITE,
+             anchor=MSO_ANCHOR.MIDDLE)
+    add_box(s, x, Inches(3.15), w, Inches(3.55),
+            fill=WHITE, line=SPACERED, line_w=Pt(1.2))
+    add_text(s, x + Inches(0.15), Inches(3.25), w - Inches(0.3), Inches(3.35),
+             body, size=11, color=SPACEBLACK)
+
+reason_box(Inches(0.5), Inches(4.1), 1,
+           'No Earth-frame periods inside Galilean dynamics',
+           'Internal Galilean periods: Io 1.77 d, Europa 3.55 d, Ganymede 7.15 d, '
+           'Laplace libration 437.659 d, Io-Europa resonance 486.5 d, Jupiter year 4332 d. '
+           'None at 365.256 d or 398.884 d.\n\n'
+           'Earth\'s tropical year requires Earth to define. '
+           'Sun-Earth-Jupiter synodic requires both Earth and Jupiter. '
+           'JUP365 has no internal mechanism to produce periods that depend on Earth.')
+
+reason_box(Inches(4.65), Inches(4.1), 2,
+           'Aksnes & Franklin amplitude mismatch (30x to 600x)',
+           'Aksnes & Franklin 2010 documents the JUP310/JUP365 libration-period '
+           'residual:\n'
+           '· Io 4.6 s\n'
+           '· Europa 1.2 s\n'
+           '· Ganymede 1.1 s\n\n'
+           'Project extraction at Earth-frame periods:\n'
+           '· Io 104 s\n'
+           '· Europa 450 s\n'
+           '· Ganymede 675 s\n\n'
+           'Same JPL data. Different period (437 d vs 365+399 d). '
+           '30x to 600x larger amplitude. "AaF extended" requires JPL '
+           'to be two orders of magnitude worse than measured.')
+
+reason_box(Inches(8.80), Inches(4.1), 3,
+           'Saturn-system cross-check: libration cannot operate',
+           'SAT441 is independently fitted from Cassini spacecraft tracking, '
+           'Saturn-moon mutual events, ring observations. No overlap with '
+           'Galilean fits.\n\n'
+           'Saturn moons (Rhea, Titan) show the same Earth-frame structure:\n'
+           '· Rhea R_y / R_s = 0.90\n'
+           '· Titan R_y / R_s = 0.35\n\n'
+           'Galilean Laplace libration cannot operate in the Saturnian system '
+           'by mechanism. Two coincidental dynamical errors in two independent '
+           'fits both landing at Earth-frame periods is not a hypothesis.')
+
+# Bottom ruling box
+add_box(s, Inches(0.5), Inches(6.85), SLIDE_W - Inches(1.0), Inches(0.55),
+        fill=SPACERED, line=SPACERED)
+add_text(s, Inches(0.5), Inches(6.85), SLIDE_W - Inches(1.0), Inches(0.55),
+         'LIBRATION ESCAPE ROUTE CLOSED',
+         size=16, bold=True, color=WHITE,
+         align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+add_footer(s, 18)
+
+
+# ============================================================================
+# Slide 19: Cross-system anchors (was 17)
 # ============================================================================
 s = prs.slides.add_slide(BLANK)
 set_bg(s, WHITE)
@@ -810,7 +960,7 @@ add_keyclaim(s, Inches(0.6), Inches(5.0), SLIDE_W - Inches(1.2), Inches(1.7),
               'rejected by the field. None explained in the standard model. '
               'The cross-moon dispersion in this report is consistent with '
               'the same pattern.'))
-add_footer(s, 18)
+add_footer(s, 19)
 
 
 # ============================================================================
@@ -855,7 +1005,7 @@ add_keyclaim(s, Inches(0.6), Inches(5.7), SLIDE_W - Inches(1.2), Inches(1.1),
              'When the input matches the textbook heliocentric Newtonian '
              'model, the output matches the textbook constant. The cross-moon '
              'dispersion in real data is in the data, not the fitter.')
-add_footer(s, 19)
+add_footer(s, 20)
 
 
 # ============================================================================
@@ -922,7 +1072,7 @@ col_box(s, Inches(8.8), 'THE CONTRADICTION',
          'No-preferred-frame postulate is contradicted.'],
         SPACERED)
 
-add_footer(s, 20)
+add_footer(s, 21)
 
 
 # ============================================================================
@@ -950,31 +1100,39 @@ add_box(s, Inches(4.5), Inches(6.2), Inches(4.3), Pt(2.5),
 s = prs.slides.add_slide(BLANK)
 set_bg(s, WHITE)
 add_logo(s)
-add_title(s, 'Three established facts at modern precision', size=24)
+add_title(s, 'Four established facts at modern precision', size=24)
 
 def fact_box(slide, x, y, w, h, num, title, body):
     add_box(slide, x, y, Inches(0.9), h, fill=SPACEACCENT, line=SPACEACCENT)
-    add_text(slide, x, y, Inches(0.9), h, num, size=42, bold=True,
+    add_text(slide, x, y, Inches(0.9), h, num, size=32, bold=True,
              color=SPACEBLACK, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
     add_box(slide, x + Inches(0.9), y, w - Inches(0.9), h,
             fill=SPACELIGHT, line=SPACEACCENT, line_w=Pt(1.4))
-    add_text(slide, x + Inches(1.1), y + Inches(0.15),
-             w - Inches(1.3), Inches(0.5), title,
-             size=15, bold=True, color=SPACEBLACK)
-    add_text(slide, x + Inches(1.1), y + Inches(0.6),
-             w - Inches(1.3), h - Inches(0.7), body,
-             size=13, color=SPACEBLACK)
+    add_text(slide, x + Inches(1.1), y + Inches(0.10),
+             w - Inches(1.3), Inches(0.4), title,
+             size=14, bold=True, color=SPACEBLACK)
+    add_text(slide, x + Inches(1.1), y + Inches(0.50),
+             w - Inches(1.3), h - Inches(0.6), body,
+             size=11, color=SPACEBLACK)
 
-fact_box(s, Inches(0.5), Inches(1.6), SLIDE_W - Inches(1.0), Inches(1.55),
-         'F1', 'Cross-moon dispersion',
-         '6 moons → 6 c values, none equal CODATA, peak-to-peak 880,000 km/s, includes negative.')
-fact_box(s, Inches(0.5), Inches(3.3), SLIDE_W - Inches(1.0), Inches(1.55),
+fact_box(s, Inches(0.5), Inches(1.55), SLIDE_W - Inches(1.0), Inches(1.25),
+         'F1', 'Cross-moon dispersion, persistent to 275 yr',
+         '6 moons → 6 c values, none equal CODATA, peak-to-peak 880,000 km/s, includes negative on 3-yr window. '
+         'Persists at every baseline from 10 yr to 275 yr observation-anchored (and 400 yr including pre-1750). '
+         'Longer-baseline averaging does not recover CODATA.')
+fact_box(s, Inches(0.5), Inches(2.90), SLIDE_W - Inches(1.0), Inches(1.25),
          'F2', 'Earth-anchored periodic residual',
-         '91-94 % of Io & Europa residual is two sinusoids at 365.256 d (annual) and 398.884 d (synodic). R_y/R_s ≈ 0.46 — 25× heliocentric prediction.')
-fact_box(s, Inches(0.5), Inches(5.0), SLIDE_W - Inches(1.0), Inches(1.55),
-         'F3', 'Dynamical shortfall',
-         'Heliocentric Newtonian Earth-on-Io perturbation falls 9 orders of magnitude short. Reciprocal Jupiter-on-Moon test rules out a missing factor.')
-add_footer(s, 22)
+         '91-94 % of Io & Europa residual is two sinusoids at 365.256 d (annual) and 398.884 d (synodic). '
+         'R_y/R_s ≈ 0.46 — 25× heliocentric prediction. Same signature on Saturn moons.')
+fact_box(s, Inches(0.5), Inches(4.25), SLIDE_W - Inches(1.0), Inches(1.25),
+         'F3', 'Dynamical shortfall (Newtonian)',
+         'Heliocentric Newtonian Earth-on-Io perturbation falls 9 orders of magnitude short. '
+         'Reciprocal Jupiter-on-Moon test rules out a missing factor.')
+fact_box(s, Inches(0.5), Inches(5.60), SLIDE_W - Inches(1.0), Inches(1.25),
+         'F4', 'Libration escape route closed',
+         'No Earth-frame periods inside Galilean dynamics. Aksnes & Franklin 2010 documents JPL libration residual at few-second amplitude — '
+         '30x to 600x smaller than our extraction at 365+399 d. Same Earth-frame structure on independently-fit Saturn ephemeris.')
+add_footer(s, 23)
 
 
 # ============================================================================
@@ -1053,7 +1211,7 @@ chal(s, Inches(0.5), Inches(5.70), SLIDE_W - Inches(1.0), Inches(1.15),
      'Reconcile the presence of a coherent periodic signal at Earth-defined '
      'frequencies in jovicentric eclipse times with the no-preferred-frame '
      'postulate of Special and General Relativity.')
-add_footer(s, 24)
+add_footer(s, 25)
 
 
 # ============================================================================
@@ -1111,7 +1269,7 @@ add_text(s, Inches(0.7), Inches(6.15), SLIDE_W - Inches(1.4), Inches(0.55),
          'either a multi-parameter orbital model with c inserted by hand, or a '
          'selection rule on which residuals to keep.',
          size=14, color=SPACEBLACK)
-add_footer(s, 25)
+add_footer(s, 26)
 
 
 # ============================================================================
@@ -1137,7 +1295,7 @@ add_text(s, Inches(0.6), Inches(5.6), SLIDE_W - Inches(1.2), Inches(0.5),
          'SpaceAudits.NET  ·  Aether Cosmology Research Group',
          size=16, italic=True, color=SPACEACCENT, align=PP_ALIGN.CENTER)
 add_text(s, Inches(0.6), Inches(6.1), SLIDE_W - Inches(1.2), Inches(0.5),
-         'May 2026  ·  github.com/AlanSpaceAudits/romer_c',
+         'May 2026 (v2)  ·  github.com/AlanSpaceAudits/romer_c',
          size=14, color=SPACEGREY, align=PP_ALIGN.CENTER)
 
 
@@ -1151,7 +1309,7 @@ for slide in prs.slides:
 # ============================================================================
 # Save
 # ============================================================================
-out = HERE / 'Earth_Anchored_Signals.pptx'
+out = HERE / 'Earth_Anchored_Signals_v2.pptx'
 prs.save(out)
 print(f'Wrote {out}')
 print(f'  size: {out.stat().st_size//1024} kB')

@@ -142,7 +142,7 @@ t_jd = io['t_emits']
 resid = io['resid']
 
 # LS over a useful range of periods
-periods = np.logspace(np.log10(2.0), np.log10(2000.0), 40000)
+periods = np.logspace(np.log10(1.0), np.log10(1.0e4), 60000)
 freqs   = 1.0 / periods
 power   = LombScargle(t_jd, resid).power(freqs)
 
@@ -157,10 +157,10 @@ ax.fill_between(periods, 0, power, color='#E8B549', alpha=0.4)
 ax.plot(periods, power, color='#A36400', linewidth=1.4)
 
 # Reference period markers
-ax.axvline(P_IO_O,  color='#1F3A68', linewidth=0.9, linestyle=':',
-           alpha=0.7, label=f'Io intrinsic ({P_IO_O:.3f} d)')
-ax.axvline(P_J_HEL, color='#1F3A68', linewidth=0.9, linestyle='--',
-           alpha=0.7, label=f'Sun-Jupiter line ({P_J_HEL:.0f} d)')
+ax.axvline(P_IO_O,  color='#1F3A68', linewidth=1.0, linestyle=':',
+           alpha=0.8, label=f'Io intrinsic ({P_IO_O:.3f} d)')
+ax.axvline(P_J_HEL, color='#1F3A68', linewidth=1.0, linestyle='--',
+           alpha=0.8, label=f'Sun-Jupiter line ({P_J_HEL:,.0f} d)')
 ax.axvline(P_YR,    color='#C0392B', linewidth=1.2, linestyle=':',
            label=f'Earth tropical year ({P_YR} d)')
 ax.axvline(P_SYN,   color='#C0392B', linewidth=1.2, linestyle='--',
@@ -169,10 +169,10 @@ ax.scatter([P_peak], [P_pwr], s=80, color='black', zorder=5,
            label=f'LS peak: {P_peak:.1f} d (power {P_pwr:.2f})')
 
 ax.set_xscale('log')
-ax.set_xlim(2, 2000)
+ax.set_xlim(1.0, 1.0e4)
 ax.set_ylim(0, max(P_pwr * 1.15, 1.0))
 
-ax.set_xlabel('Period (days, log scale)', fontsize=13)
+ax.set_xlabel('Period (days)', fontsize=13)
 ax.set_ylabel('Lomb-Scargle power', fontsize=13)
 ax.set_title('Lomb-Scargle spectrum of Io residual: power sits at observer-side periods',
              fontsize=14, pad=12)

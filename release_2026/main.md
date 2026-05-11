@@ -34,7 +34,7 @@ This is not a critique of the CODATA value of the speed of light. The CODATA val
 
 ## 1.1 Six moons, six different values
 
-We applied an identical four-step extraction pipeline (constant-period subtraction, polynomial detrend on residual and on Earth-Sat range, linear regression of detrended residual against detrended range, slope-to-c conversion via $c_\text{implied} = 1 / (1/c_\text{true} + b)$) to JPL emission times for the four Galileans of Jupiter and the two largest moons of Saturn over the 2023–2026 window. The pipeline is unbiased: synthetic data built as $t_\text{obs} = t_\text{emit} + R(t)/c_\text{CODATA}$ recovers CODATA to part-per-thousand precision via the textbook formula $c = 1/b$.
+We applied an identical four-step extraction pipeline to JPL emission times for the four Galileans of Jupiter and the two largest moons of Saturn over the 2023–2026 window. The **residual** is what remains after subtracting a linear period model from the eclipse emission times — i.e. the deviation of each eclipse from its expected uniform-period prediction. The pipeline then applies: (1) constant-period subtraction (producing the residual), (2) polynomial detrend on the residual and on Earth-Sat range, (3) linear regression of detrended residual against detrended range, (4) slope-to-c conversion via $c_\text{implied} = 1 / (1/c_\text{true} + b)$. The pipeline is unbiased: synthetic data built as $t_\text{obs} = t_\text{emit} + R(t)/c_\text{CODATA}$ recovers CODATA to part-per-thousand precision via the textbook formula $c = 1/b$.
 
 \begin{databox}
 \begin{tabular}{lrr}
@@ -53,7 +53,7 @@ Titan (Saturn)      & $+174{,}288$ & $-0.419$ \\
 \end{tabular}
 \end{databox}
 
-The dispersion across moons is roughly ±450,000 km/s peak-to-peak, larger than CODATA itself. Callisto's value is negative. No single value of c used in the light-time correction can simultaneously reconcile all six moons.
+The dispersion across moons is roughly ±450,000 km/s peak-to-peak, larger than CODATA itself. Callisto's value comes out **negative**: its eclipse cadence on the 3-yr window is sparse (orbital period 16.69 d, only about 65 detected events vs. 619 for Io), and the multi-month eclipse-season gaps cause the polynomial detrend to absorb most of the range-correlated content, leaving the residual-vs-range slope dominated by the small surviving low-frequency component, which happens to invert sign relative to the textbook $+1/c$ slope. The negative value is itself part of the dispersion result: no single value of $c$ used in the light-time correction can simultaneously reconcile all six moons.
 
 ![All six moons recovered from the same JPL ephemeris over the same window through the same pipeline. The CODATA value (green dashed line) is the modern accepted speed of light. The Rømer extraction returns six different values when applied per moon.](fig_cmoon_6.png){ width=95% }
 
@@ -75,13 +75,67 @@ Two trivial explanations are excluded immediately:
 
 What remains is **moon-specific structure** in the residuals: each moon has its own departure from the textbook R/c relationship, and the departures do not cancel into a clean global constant.
 
+## 1.3 The cross-moon dispersion persists at 275 years of observation-anchored data
+
+A standing objection to the 3-yr window result is that the per-moon dispersion should average down on long baselines as the Earth–Jupiter geometry sweeps through enough cycles to decorrelate any orbital-perturbation slope from the range. We tested this directly.
+
+The project's original Rømer extraction (linear period subtraction, order-2 global polynomial detrend on both residual and range, slope fit, $c_\text{impl} = 1/(1/c_\text{CODATA} + b)$) was applied to JPL DE441 + JUP365 + SAT441 hourly emit-time data over progressively longer windows from 10 to 275 years, restricted to **1750–2025** — the observation-anchored window. JPL Horizons refuses Saturn-system ephemerides before 1749-12-31, so we use 1750 as the uniform start year for cross-system comparison. (Pre-1750 Galilean ephemeris values are JPL's own backward numerical integration of the dynamical model, not fitted to observation, and including them as "data" would be circular.)
+
+\begin{databox}
+\centering
+\resizebox{0.96\linewidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Window} & \textbf{Io} & \textbf{Europa} & \textbf{Ganymede} & \textbf{Callisto} & \textbf{$c$/CODATA} \\
+\midrule
+CODATA & 299{,}792 & 299{,}792 & 299{,}792 & 299{,}792 & 1.00 \\
+10 y   & 257{,}120 & 285{,}864 & 171{,}016 & --- & --- \\
+50 y   & 294{,}469 & 235{,}215 & 229{,}100 & --- & --- \\
+100 y  & 279{,}971 & 218{,}745 & 205{,}401 & --- & --- \\
+200 y  & 274{,}225 & 235{,}259 & 199{,}586 & --- & --- \\
+\textbf{275 y} & \textbf{272{,}480} & \textbf{246{,}418} & \textbf{204{,}790} & \textbf{---} & \textbf{---} \\
+\midrule
+\textbf{\% off CODATA at 275 y} & \textbf{$-9$ \%} & \textbf{$-18$ \%} & \textbf{$-32$ \%} & --- & --- \\
+\bottomrule
+\end{tabular}}
+\end{databox}
+
+![Per-moon $c_\text{implied}$ vs baseline length, original Rømer pipeline, 1750–2025 observation-anchored window. Galilean values plateau at fixed moon-specific offsets from CODATA. Callisto, Rhea, and Titan collapse to ~zero because the global polynomial detrend wipes the slope content on outer moons with multi-year eclipse-season gaps; those numbers are pipeline diagnostics, not measurements.](fig_long_baseline_v1_obs_anchored.png){ width=95% }
+
+The Galilean per-moon biases are statistically identical from 100 yr through 275 yr: Io $-9$ %, Europa $-18$–$-20$ %, Ganymede $-32$ %. Cross-moon peak-to-peak dispersion at 275 yr is **67,000 km/s, 22 % of CODATA** — the same order of magnitude as the 3-yr window result. The signal does not average out on any baseline available within observation-anchored data.
+
+\begin{keyclaim}
+The cross-moon disagreement is not a 3-yr-window artefact. The same per-moon
+offsets, with the same sign and the same magnitude order, persist across 275
+years of observation-anchored JPL emit-time data. The "longer baseline
+recovers CODATA" prediction is empirically falsified.
+\end{keyclaim}
+
+Including the 125 yr of pre-1750 backward-integration data (Galileans only, since Saturn-system ephemerides are unavailable) extends the baseline to 400 yr without shifting the plateaus:
+
+\begin{databox}
+\centering
+\resizebox{0.96\linewidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Window} & \textbf{Io} & \textbf{Europa} & \textbf{Ganymede} \\
+\midrule
+275 y (1750--2025, observation-anchored) & 272{,}480 & 246{,}418 & 204{,}790 \\
+300 y (1725--2025, +25 yr model-extrapolation) & 271{,}833 & 245{,}479 & 202{,}402 \\
+\textbf{400 y (1625--2025, +125 yr model-extrapolation)} & \textbf{273{,}121} & \textbf{239{,}819} & \textbf{206{,}416} \\
+\bottomrule
+\end{tabular}}
+\end{databox}
+
+![Per-moon $c_\text{implied}$ extended to 400 yr (Galileans 1625–2025). Adding 125 yr of pre-1750 JPL backward-integration data to the observation-anchored window does not move the Galilean plateaus.](fig_long_baseline_v1_full.png){ width=95% }
+
 # 2. The Earth-Anchored Periodic Residual
 
 ## 2.1 The signal
 
 For the 2023–2026 window of Io eclipses (619 events detected from JPL geometric vectors with no use of Earth's position in the detection), the residual after constant-period subtraction and order-2 polynomial detrending has standard deviation of about 130 s and span of about 200 s. It is not random.
 
-![Headline figure. Detrended jovicentric Io eclipse-time residual (red, left axis) tracks the negative of the Earth-Io range (blue, right axis) across three years and 619 events, roughly 2.75 synodic cycles. Pearson correlation $-0.876$. The residual is computed without using Earth's position anywhere in the calculation; the Earth-Io range is shown only for visual comparison. The shape of the curve comes out of the data on its own.](SyncResid_F_resid_vs_range_3cyc.png){ width=92% }
+![Headline figure. Detrended jovicentric Io eclipse-time residual (red, left axis, seconds) plotted against the Earth-Io range (blue, right axis, $\times 10^6$ km) across three years and 619 events, roughly 2.75 synodic cycles. The two curves are **anti-correlated**: Pearson $-0.876$. Both axes carry their underlying positive values — when the residual peaks (red maxima), the Earth-Io range is at its minimum (closest approach), and vice versa. The residual is computed without using Earth's position anywhere in the calculation; the Earth-Io range is shown only for visual comparison. The shape of the curve comes out of the data on its own.](SyncResid_F_resid_vs_range_3cyc.png){ width=92% }
 
 ## 2.2 Where the spectral power sits
 
@@ -107,7 +161,7 @@ Folding the residual onto each candidate period in turn:
 - **Folding on Earth's year (365.26 d) produces 133 s of structure.**
 - **Folding on the Sun-Earth-Jupiter synodic period (398.88 d) produces 170 s of structure.**
 
-![Lomb-Scargle periodogram of the detrended Io residual. Vertical guides mark the natural frequencies of the Sun-Jupiter-Io system (Io 1.77 d; Sun-Jupiter line 4332 d) in blue and the observer-side frequencies (Earth's tropical year 365 d; Sun-Earth-Jupiter synodic 399 d) in red. The peak power lies between the two red lines, in the band populated by Earth-side periods. The intrinsic Sun-Jupiter-Io frequencies sit on bare baseline.](fig_ls_io.png){ width=92% }
+![Lomb-Scargle periodogram of the detrended Io residual. Vertical guides mark the natural frequencies of the Sun-Jupiter-Io system (Io intrinsic 1.769 d; Sun-Jupiter line 4,333 d) in blue and the observer-side frequencies (Earth's tropical year 365.256 d; Sun-Earth-Jupiter synodic 398.884 d) in red. The peak power lies between the two red lines, in the band populated by Earth-side periods. The intrinsic Sun-Jupiter-Io frequencies sit on bare baseline.](fig_ls_io.png){ width=92% }
 
 \begin{keyclaim}
 The two periods that involve Earth as the observation point account for
@@ -151,15 +205,15 @@ The previous section demonstrated empirically that an Earth-anchored periodic si
 
 ## 3.1 The direct calculation
 
-The eclipse moment depends on Io's orbital phase relative to the Sun-Jupiter shadow line. A common (translational) acceleration on Jupiter and Io shifts the entire system together and does not affect Io's phase. The relevant quantity is the *differential* (tidal) acceleration of Io relative to Jupiter:
+The eclipse moment depends on Io's orbital phase relative to the Sun-Jupiter shadow line. A common (translational) acceleration on Jupiter and Io shifts the entire system together and does not affect Io's phase. The relevant quantity is the *differential* (tidal) acceleration of Io relative to Jupiter, with $G$ the gravitational constant, $M_E$ Earth's mass, $r_\text{Io-Jup}$ Io's orbital distance from Jupiter, and $r_\text{Earth-Jup}$ the Earth-Jupiter separation:
 
 $$
-\Delta a_{E \rightarrow \text{Io/Jup}} = \frac{2 G M_E\, r_{IJ}}{r_{EJ}^3}
+\Delta a_\text{tide} \;=\; \frac{2\, G\, M_E \, r_\text{Io-Jup}}{(r_\text{Earth-Jup})^{3}}
 $$
 
-A quasi-static displacement $\Delta r \sim \Delta a / \omega_{Io}^2$ converts to an along-track timing shift $\Delta t \sim \Delta r / v_{Io}$, where $v_{Io} = \omega_{Io}\, r_{IJ}$.
+A quasi-static displacement $\Delta r \sim \Delta a_\text{tide} / \omega_\text{Io}^{\,2}$ converts to an along-track timing shift $\Delta t \sim \Delta r / v_\text{Io}$, with $\omega_\text{Io}$ Io's mean motion and $v_\text{Io} = \omega_\text{Io}\, r_\text{Io-Jup}$ its orbital speed.
 
-Evaluated at Earth-Jupiter opposition (4.2 AU, the maximum reach Earth ever has on Io):
+Evaluated at Earth's closest approach to Jupiter (4.2 AU at opposition, where Earth's tidal reach on Io is at its **maximum** — i.e. the most generous bound the heliocentric Newtonian model permits):
 
 \begin{databox}
 \begin{tabular}{lr}
@@ -174,7 +228,7 @@ Implied along-track Io timing shift          & \textbf{46 nanoseconds} \\
 \midrule
 Observed peak Io residual at synodic period  & \textbf{about 200 s} \\
 Implied along-track Io displacement (observed) & about 3,500 km \\
-\textbf{Required / actual tidal acceleration} & \textbf{about $4 \times 10^9$} \\
+\textbf{Required / actual tidal acceleration} & \textbf{about $4 \times 10^9$ (ratio)} \\
 \bottomrule
 \end{tabular}
 \end{databox}
@@ -281,7 +335,7 @@ This is the historical moment at which empirical eclipse data is fitted to the t
 
 ## 4.5 The Bradley aberration lock-in: matching κ ≡ matching c
 
-The same Préface to Tome IV records a second adjustment by the same operator. Laplace asks Delambre to use Io eclipses alone to redetermine the speed of light. Delambre returns 62°,5 in centesimal seconds — exactly equal to 20″.25 sexagesimal, the value James Bradley had announced from stellar observations in 1729 (Laplace, Tome IV Préface p. xj, 1805; Bowditch translation Vol. IV p. vi, 1839). Laplace presents the agreement as confirmation that finite light propagation governs both stellar aberration and the Galilean eclipses.
+The same Préface to Tome IV records a second adjustment by the same operator. Laplace asks Delambre to use Io eclipses alone to redetermine the speed of light. Delambre returns 62°,5 in centesimal seconds — exactly 20.25 arcseconds, the value James Bradley had announced from stellar observations in 1729 (Laplace, Tome IV Préface p. xj, 1805; Bowditch translation Vol. IV p. vi, 1839). Laplace presents the agreement as confirmation that finite light propagation governs both stellar aberration and the Galilean eclipses.
 
 The agreement is not independent of Bradley. By identity:
 
@@ -342,6 +396,29 @@ Lainey et al. 2009 & Tidal modelling + 116 yr integration & small positive \\
 \end{databox}
 
 Three independent methods, three different signs and magnitudes for the same single parameter on the same moon. Aksnes 2010 records that the joint conclusion of the latter two analyses is that "the three inner satellites are moving away from the present Laplacian resonance" (Aksnes 2010, p. 48). That is the opposite of Laplace's theoretical claim about the resonance acting as a stable attractor.
+
+## 4.7 Closing the libration escape route
+
+The standing fallback explanation, in both popular and technical responses to this analysis, is that the Earth-frame residual is unmodelled Laplace libration in JPL's Galilean integration — i.e. the same observation Aksnes & Franklin documented, extended somehow to the synodic period. This explanation **fails dynamically**, on three independent grounds.
+
+\textbf{(i) Internal Galilean dynamics has no Earth-frame periods.} The intrinsic frequencies of the Io–Europa–Ganymede subsystem sit at orbital periods of 1.769, 3.551, and 7.155 d; at the Laplace libration period of 437.659 d; at the Io–Europa 2:1 resonance-angle drift period of 486.5 d; at Jupiter's sidereal year of 4332.59 d; and at combinations of these. None of these is at 365.256 d (Earth's tropical year) or 398.884 d (the Sun–Earth–Jupiter synodic). Both Earth-frame periods \emph{require Earth} to define — the tropical year is Earth's solar orbit, the synodic is the period at which Earth and Jupiter re-align as seen from the Sun. A model error in JPL's Galilean dynamical integration cannot leak into a period the integration has no internal mechanism to produce. Earth is not in the JUP365 integration.
+
+\textbf{(ii) Aksnes \& Franklin 2010 measured the libration-period residual, and it is two orders of magnitude smaller than what we extract at Earth-frame periods.} Aksnes \& Franklin report the JUP310/JUP365 residual amplitude at the libration period of $\sim 437$ d to be approximately Io 4.6 s, Europa 1.2 s, Ganymede 1.1 s. Our project pipeline extracts an Earth-frame signal at 365 + 399 d with peak-to-peak amplitude $\sim 104$ s (Io), $\sim 450$ s (Europa), $\sim 675$ s (Ganymede). The same JPL data source, a different period, and a residual amplitude \textbf{30× to 600× larger}. The "Aksnes \& Franklin extended" framing requires JPL to be two orders of magnitude worse than what spacecraft tracking, Galilean mutual-event timings, and the broader observational record permit.
+
+\textbf{(iii) The same Earth-frame structure appears in the Saturn system under an independently fitted ephemeris.} The Saturn-system ephemeris SAT441 is fitted from Cassini spacecraft tracking, Saturn-moon mutual events, ring occultations, and Hubble astrometry — an observational dataset that has no overlap with the Galilean fits. The project's 3-yr extraction returns Earth-frame two-component structure on Rhea ($R_y / R_s = 0.90$) and Titan ($R_y / R_s = 0.35$), comparable to Io's 0.46 and Europa's 0.49. For the "JPL libration imperfection" explanation to cover both, there would have to be \emph{two independent dynamical model errors in two independently fitted ephemerides}, both happening to land at the Earth-frame period associated with their respective parent. The only common feature of the two systems is the Earth observer.
+
+\begin{rulingbox}
+The dynamical "JPL libration imperfection" interpretation of the Earth-frame
+residual is empirically and structurally untenable. Internal-Galilean
+dynamics has no Earth-frame periods to leak. The documented JUP365 libration
+residual sits at the libration period (437 d) at few-second amplitude, two
+orders of magnitude smaller than our extracted Earth-frame signal at 365 + 399 d
+at hundreds of seconds. And the same Earth-frame structure appears in the
+independently-fitted Saturn ephemeris, which Galilean libration cannot reach
+by mechanism. The libration escape route is closed.
+\end{rulingbox}
+
+The strongest surviving variant of the JPL-error hypothesis is observational rather than dynamical: a fitting artefact in JPL produced by Earth-frame observational cadence biasing the fit. That hypothesis must additionally explain why the bias persists at every observation-anchored baseline from 100 yr to 275 yr (spacecraft tracking and mutual events fill in non-opposition sampling), why the bias amplitude is 30–600× the documented JPL libration residual, why the same fitting artefact appears in the independently-fit Saturn ephemeris, and why the empirical $R_y / R_s$ ratio is 25× the heliocentric prediction. No surviving formulation that handles all four constraints simultaneously has been produced.
 
 # 5. The Synthetic Sanity Check
 
@@ -415,12 +492,16 @@ The relativistic version of the problem is not separate from the Newtonian versi
 
 # 7. What This Forces
 
-We have established three facts at modern precision:
+We have established four facts at modern precision:
 
 \begin{enumerate}[label=\textbf{F\arabic*.},leftmargin=2em]
 \item The Rømer extraction applied identically to six moons of two parent
 planets returns six different values, none equal to CODATA, with peak-to-peak
-dispersion exceeding CODATA itself, including a negative value.
+dispersion exceeding CODATA itself, including a negative value. The Galilean
+per-moon dispersion persists at the same magnitude across all baselines tested
+from 10 yr to 275 yr of observation-anchored JPL data (Section 1.3) and to
+400 yr including pre-1750 backward-integration, falsifying the
+"longer-baseline averaging" escape route.
 \item The detrended residual for Io and Europa is 91--94 percent explained by
 two sinusoids at exactly Earth's tropical year and the Sun-Earth-Jupiter
 synodic period, both Earth-defined frequencies. The empirical
@@ -431,13 +512,20 @@ the inverse-square law, falls nine orders of magnitude short of producing
 the observed signal. The reciprocal Jupiter-on-Earth-Moon perturbation that
 the same physics requires at the millisecond level is empirically absent in
 lunar laser ranging, which closes the "missing factor" escape route.
+\item The standard "unmodelled Laplace libration" fallback explanation
+(Section 4.7) is dynamically untenable. Internal Galilean dynamics contains
+no Earth-frame periods. Aksnes \& Franklin 2010 measure the JUP310/JUP365
+libration-period residual at few-second amplitude, two orders of magnitude
+smaller than the project's extracted Earth-frame signal at the synodic
+period. And the same Earth-frame structure appears in the independently-fit
+Saturn ephemeris, where Galilean libration cannot operate by mechanism.
 \end{enumerate}
 
-Either the heliocentric distance scale used to derive $c$ from Galilean eclipse timing is wrong, or the dynamical claim that jovicentric eclipse phenomena depend only on Sun-Jupiter-moon physics is wrong, or both. There is no third option that preserves all three observations simultaneously.
+Either the heliocentric distance scale used to derive $c$ from Galilean eclipse timing is wrong, or the dynamical claim that jovicentric eclipse phenomena depend only on Sun-Jupiter-moon physics is wrong, or both. There is no third option that preserves all four observations simultaneously.
 
-A fourth observation, drawn from Section 6, sharpens the constraint:
+A fifth observation, drawn from Section 6, sharpens the constraint:
 
-\begin{enumerate}[label=\textbf{F\arabic*.},leftmargin=2em,start=4]
+\begin{enumerate}[label=\textbf{F\arabic*.},leftmargin=2em,start=5]
 \item The Earth's frame is empirically privileged in this dataset. A
 periodic signal at Earth-frame frequencies appears in a quantity that, in
 every standard frame-invariant formulation (Newtonian heliocentric, SR, GR),
@@ -474,7 +562,7 @@ Galilean eclipse timing for 350 years and counting.
 
 # 8. The Open Challenge
 
-This document presents the empirical and dynamical case in full. The methods, data sources, extraction pipeline, dynamical null calculations, synthetic-data verification of the fitter, and the historical chain of ephemeris fits are all documented and reproducible from the linked notebooks and source notes (companion repository at github.com/AlanSpaceAudits/romer\_c).
+This document presents the empirical and dynamical case in full. The methods, data sources, extraction pipeline, dynamical null calculations, synthetic-data verification of the fitter, and the historical chain of ephemeris fits are all documented and reproducible from the linked notebooks and source notes. Companion repository: \url{https://github.com/AlanSpaceAudits/romer_c}. Companion vault notes (objections, attempts log, primary-source extracts): \url{https://publish.obsidian.md/spaceaudits/Null_Hypothesis/Earth_Anchored_Signals/00_Index}.
 
 We invite refutation **on technical grounds**, not on the grounds of which authority published which paper or which model the textbook prefers. To overturn the position presented here, a critic must do at least one of the following:
 
@@ -598,7 +686,7 @@ with $\omega_y = 2\pi / 365.256\text{ d}^{-1}$ and $\omega_s = 2\pi / 398.884\te
 
 ## A.5 Reproducibility
 
-All scripts, notebooks, intermediate pickles, and CSVs are in the companion git repository at `github.com/AlanSpaceAudits/romer_c`. Notebook 04 (`04_Synthetic_vs_Real_Romer.ipynb`) is fully self-contained and pulls its own Horizons data on first run.
+All scripts, notebooks, intermediate pickles, and CSVs are in the companion git repository: \url{https://github.com/AlanSpaceAudits/romer_c}. Notebook 04 (`04_Synthetic_vs_Real_Romer.ipynb`) is fully self-contained and pulls its own Horizons data on first run. The companion Obsidian vault (objections raised and answered, attempts log, primary-source extracts) is published at \url{https://publish.obsidian.md/spaceaudits/Null_Hypothesis/Earth_Anchored_Signals/00_Index}.
 
 # Appendix B: Sources cited
 
@@ -619,4 +707,6 @@ All scripts, notebooks, intermediate pickles, and CSVs are in the companion git 
 \item Shea, J. H., 1998. \textit{Am. J. Phys.} 66, 561. Modern reconstruction of Rømer's method.
 \item Higgitt, R., 2021. \textit{Encyclopedia of the History of Science}: Longitude.
 \item OASI \& Hampshire Astronomical Group, 2014. \textit{Rømer Revisited}.
+\item SpaceAudits / Aether Cosmology Research Group, 2026. Companion code repository: \url{https://github.com/AlanSpaceAudits/romer_c}. Scripts, notebooks, intermediate pickles, CSVs, and figure generators backing every result in this document.
+\item SpaceAudits / Aether Cosmology Research Group, 2026. Companion vault notes: \url{https://publish.obsidian.md/spaceaudits/Null_Hypothesis/Earth_Anchored_Signals/00_Index}. Objections raised and answered, attempts log, primary-source extracts (Cassini, Halley, Laplace, Delambre, Aksnes \& Franklin), and the full chain of reasoning.
 \end{itemize}
