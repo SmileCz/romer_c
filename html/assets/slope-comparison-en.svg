@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="620" viewBox="0 0 1400 620" role="img" aria-labelledby="title desc">
+  <title id="title">Slope conversion comparison</title>
+  <desc id="desc">Comparison of the repository slope conversion and the direct physical conversion.</desc>
+  <defs><style>
+    text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#111827}.h{font-size:38px;font-weight:800}.t{font-size:28px}.s{font-size:23px;fill:#4b5563}.bad{fill:#fff1f2;stroke:#fb7185;stroke-width:3}.good{fill:#ecfdf5;stroke:#34d399;stroke-width:3}.eq{font-family:Consolas,monospace;font-size:34px;font-weight:800}.warn{fill:#be123c;font-weight:800}.ok{fill:#047857;font-weight:800}
+  </style></defs>
+  <rect width="1400" height="620" fill="#f8fafc"/>
+  <text x="70" y="74" class="h">What is the fitted slope?</text>
+  <rect x="70" y="120" width="590" height="410" rx="20" class="bad"/>
+  <text x="110" y="170" class="t" font-weight="800">Repository conversion</text>
+  <text x="110" y="225" class="eq">c = 1 / (1/C_TRUE + b)</text>
+  <text x="110" y="285" class="s">This assumes b = 1/c_measured - 1/C_TRUE.</text>
+  <text x="110" y="330" class="s">But the scripts present b as the direct slope</text>
+  <text x="110" y="365" class="s">of residual time against range.</text>
+  <text x="110" y="450" class="warn">Problem: CODATA is injected into the estimate.</text>
+  <rect x="740" y="120" width="590" height="410" rx="20" class="good"/>
+  <text x="780" y="170" class="t" font-weight="800">Direct Rømer slope</text>
+  <text x="780" y="225" class="eq">b = dt/dR = 1/c</text>
+  <text x="780" y="275" class="eq">c = 1/b</text>
+  <text x="780" y="340" class="s">Use this only when the residual really contains</text>
+  <text x="780" y="375" class="s">independent light-time variation.</text>
+  <text x="780" y="450" class="ok">Valid when observed times are independent data.</text>
+</svg>

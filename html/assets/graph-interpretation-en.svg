@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="680" viewBox="0 0 1400 680" role="img" aria-labelledby="title desc">
+  <title id="title">How to read the generated graphs</title>
+  <desc id="desc">Classification of repository graphs into assumed signal, residual artifact, diagnostic evidence, and correct use.</desc>
+  <defs><style>
+    text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#111827}.h{font-size:38px;font-weight:800}.t{font-size:27px;font-weight:800}.s{font-size:23px;fill:#4b5563}.card{fill:#fff;stroke:#cbd5e1;stroke-width:3}.blue{fill:#eff6ff;stroke:#60a5fa}.red{fill:#fff1f2;stroke:#fb7185}.green{fill:#ecfdf5;stroke:#34d399}.amber{fill:#fffbeb;stroke:#f59e0b}
+  </style></defs>
+  <rect width="1400" height="680" fill="#f8fafc"/>
+  <text x="70" y="78" class="h">Graph interpretation: what each family can and cannot prove</text>
+  <rect x="70" y="130" width="600" height="190" rx="20" class="blue"/>
+  <text x="110" y="180" class="t">Assumed light-time plots</text>
+  <text x="110" y="225" class="s">plot_1, light_travel_s columns</text>
+  <text x="110" y="265" class="s">They show R/C_TRUE. Useful illustration, not measurement.</text>
+  <rect x="730" y="130" width="600" height="190" rx="20" class="red"/>
+  <text x="770" y="180" class="t">Reported c extraction plots</text>
+  <text x="770" y="225" class="s">plot_2, plot_5, plot_6</text>
+  <text x="770" y="265" class="s">They depend on residual construction and period fitting.</text>
+  <rect x="70" y="370" width="600" height="190" rx="20" class="amber"/>
+  <text x="110" y="420" class="t">Diagnostic and sync plots</text>
+  <text x="110" y="465" class="s">diag_*, sync_*, multi-moon figures</text>
+  <text x="110" y="505" class="s">Spread across moons points to model contamination.</text>
+  <rect x="730" y="370" width="600" height="190" rx="20" class="green"/>
+  <text x="770" y="420" class="t">Correct graph target</text>
+  <text x="770" y="465" class="s">observed time - forward model prediction</text>
+  <text x="770" y="505" class="s">Use independent observations and fit c as a free parameter.</text>
+</svg>

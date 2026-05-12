@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="860" viewBox="0 0 1500 860" role="img">
+<defs><style>
+text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#111827}.h{font-size:38px;font-weight:800}.m{font-size:28px;font-weight:800}.s{font-size:23px;fill:#4b5563}.v{font-size:25px;font-weight:800}.box{fill:#fff;stroke:#cbd5e1;stroke-width:3}.bad{fill:#fff1f2;stroke:#fb7185;stroke-width:3}.good{fill:#ecfdf5;stroke:#34d399;stroke-width:3}.note{font-size:24px;font-weight:800;fill:#be123c}.ok{font-size:24px;font-weight:800;fill:#047857}
+</style></defs>
+<rect width="1500" height="860" fill="#f8fafc"/>
+<text x="70" y="72" class="h">Výpočet v repozitáři proti opravenému vzorci</text>
+<rect x="70" y="115" width="1360" height="170" rx="22" class="box"/>
+<text x="110" y="160" class="m">Kontrola konstrukce CSV</text>
+<text x="110" y="205" class="s">max |obs - emit - light_travel_s|</text>
+<text x="720" y="205" class="v">0.0 s</text>
+<text x="110" y="243" class="s">směrnice(light_travel_s, R)</text>
+<text x="720" y="243" class="v">3.335640964898e-06 s/km</text>
+<text x="110" y="281" class="s">1 / C_TRUE</text>
+<text x="720" y="281" class="v">3.335640951982e-06 s/km</text>
+<rect x="70" y="330" width="650" height="390" rx="22" class="bad"/>
+<text x="110" y="380" class="m">Diagnostika repozitáře</text>
+<rect x="780" y="330" width="650" height="390" rx="22" class="good"/>
+<text x="820" y="380" class="m">Správná interpretace</text>
+<text x="110" y="430" class="v">Směrnice reziduí emisních časů</text>
+<text x="110" y="468" class="s">-3.426172481032e-07 s/km</text>
+<text x="110" y="508" class="s">repo c = 1 / (1/C_TRUE + směrnice)</text>
+<text x="110" y="546" class="v">334,110 km/s</text>
+<text x="820" y="430" class="v">Směrnice reziduí emisních časů</text>
+<text x="820" y="468" class="s">-3.426172481032e-07 s/km</text>
+<text x="820" y="508" class="s">přímé c = 1 / směrnice</text>
+<text x="820" y="546" class="v">-2,918,709 km/s</text>
+<text x="110" y="605" class="v">Směrnice reziduí konstruovaných pozorovaných časů</text>
+<text x="110" y="643" class="s">5.836884269961e-07 s/km</text>
+<text x="110" y="683" class="s">repo c = 1 / (1/C_TRUE + směrnice)</text>
+<text x="110" y="721" class="v">255,146 km/s</text>
+<text x="820" y="605" class="v">Směrnice reziduí konstruovaných pozorovaných časů</text>
+<text x="820" y="643" class="s">5.836884269961e-07 s/km</text>
+<text x="820" y="683" class="s">přímé c = 1 / směrnice</text>
+<text x="820" y="721" class="v">1,713,243 km/s</text>
+<text x="110" y="760" class="note">Rezidua emisních časů neobsahují světelnou dobu k Zemi.</text>
+<text x="110" y="795" class="note">Konstruované pozorované časy už obsahují R/C_TRUE.</text>
+<text x="820" y="760" class="ok">Platné měření musí fitovat nezávislé pozorované časy s volným c.</text>
+<text x="820" y="795" class="ok">Toto je diagnostický výsledek, ne měření rychlosti světla.</text>
+</svg>

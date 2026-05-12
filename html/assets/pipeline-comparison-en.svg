@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" role="img" aria-labelledby="title desc">
+  <title id="title">Repository pipeline versus correct Rømer pipeline</title>
+  <desc id="desc">Side-by-side comparison of the current repository calculation and a correct forward model.</desc>
+  <defs>
+    <style>
+      text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#111827} .small{font-size:24px;fill:#4b5563}.h{font-size:38px;font-weight:800}.box{fill:#fff;stroke:#cbd5e1;stroke-width:3}.bad{fill:#fff1f2;stroke:#fb7185}.good{fill:#ecfdf5;stroke:#34d399}.arrow{stroke:#64748b;stroke-width:5;fill:none;marker-end:url(#m)}.warn{fill:#be123c;font-weight:800}.ok{fill:#047857;font-weight:800}
+    </style>
+    <marker id="m" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M2 2 L12 7 L2 12 Z" fill="#64748b"/></marker>
+  </defs>
+  <rect width="1400" height="760" fill="#f8fafc"/>
+  <text x="70" y="76" class="h">Current repository calculation</text>
+  <text x="770" y="76" class="h">Correct implementation</text>
+
+  <rect x="70" y="130" width="560" height="92" rx="18" class="box bad"/>
+  <text x="100" y="166" font-size="28" font-weight="800">Detect shadow crossing</text>
+  <text x="100" y="198" class="small">Sun-Jupiter-Satellite geometry only</text>
+  <path d="M350 222 V275" class="arrow"/>
+  <rect x="70" y="280" width="560" height="92" rx="18" class="box bad"/>
+  <text x="100" y="316" font-size="28" font-weight="800">Store refined times as t_emits</text>
+  <text x="100" y="348" class="small">Geometric event time at the planet</text>
+  <path d="M350 372 V425" class="arrow"/>
+  <rect x="70" y="430" width="560" height="92" rx="18" class="box bad"/>
+  <text x="100" y="466" font-size="28" font-weight="800">Fit residuals from t_emit_s</text>
+  <text x="100" y="498" class="small">No Earth arrival delay is present</text>
+  <path d="M350 522 V575" class="arrow"/>
+  <rect x="70" y="580" width="560" height="110" rx="18" class="box bad"/>
+  <text x="100" y="616" font-size="28" font-weight="800">Regress residuals vs range</text>
+  <text x="100" y="648" class="small">Interprets geometric correlation as c</text>
+  <text x="100" y="678" class="warn">Fault: not a light-time measurement</text>
+
+  <rect x="770" y="130" width="560" height="92" rx="18" class="box good"/>
+  <text x="800" y="166" font-size="28" font-weight="800">Start from independent observations</text>
+  <text x="800" y="198" class="small">Measured arrival times at Earth</text>
+  <path d="M1050 222 V275" class="arrow"/>
+  <rect x="770" y="280" width="560" height="92" rx="18" class="box good"/>
+  <text x="800" y="316" font-size="28" font-weight="800">Model emission time</text>
+  <text x="800" y="348" class="small">T0 + P*n + orbital terms</text>
+  <path d="M1050 372 V425" class="arrow"/>
+  <rect x="770" y="430" width="560" height="92" rx="18" class="box good"/>
+  <text x="800" y="466" font-size="28" font-weight="800">Predict observed time</text>
+  <text x="800" y="498" class="small">t_obs = t_emit + R(t_emit)/c</text>
+  <path d="M1050 522 V575" class="arrow"/>
+  <rect x="770" y="580" width="560" height="110" rx="18" class="box good"/>
+  <text x="800" y="616" font-size="28" font-weight="800">Fit T0, P, and c together</text>
+  <text x="800" y="648" class="small">c is a free parameter, not pre-inserted</text>
+  <text x="800" y="678" class="ok">Valid: tests a physical forward model</text>
+</svg>

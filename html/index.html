@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rømer c Audit | SpaceAudits</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#overview" aria-label="Rømer c Audit home">
+      <span class="brand-mark">c</span>
+      <span>
+        <strong>Rømer c Audit</strong>
+        <small>romer_c calculation review</small>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Page sections">
+      <a href="#overview" data-en="Overview" data-cs="Přehled">Overview</a>
+      <a href="#faults" data-en="Faults" data-cs="Chyby">Faults</a>
+      <a href="#comparison" data-en="Comparison" data-cs="Srovnání">Comparison</a>
+      <a href="#graphs" data-en="Graphs" data-cs="Grafy">Graphs</a>
+      <a href="#implementation" data-en="Correct Model" data-cs="Správný model">Correct Model</a>
+      <a href="#evidence" data-en="Evidence" data-cs="Důkazy">Evidence</a>
+    </nav>
+    <div class="controls">
+      <button id="langToggle" type="button" aria-label="Switch language">CZ</button>
+      <button id="themeToggle" type="button" aria-label="Switch theme">Light</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="overview" class="hero section">
+      <div class="hero-copy">
+        <p class="eyebrow">SpaceAudits technical report</p>
+        <h1>
+          <span class="lang lang-en">The Rømer speed-of-light extraction is not measuring light speed.</span>
+          <span class="lang lang-cs">Rømerova extrakce rychlosti světla zde neměří rychlost světla.</span>
+        </h1>
+        <p class="lead lang lang-en">
+          The repository mixes geometric eclipse emission times with Earth-observed arrival times, then converts a residual
+          slope into <code>c</code> using a formula that already contains CODATA <code>C_TRUE</code>. The resulting numbers are
+          artifacts of the model specification, not evidence against the accepted speed of light.
+        </p>
+        <p class="lead lang lang-cs">
+          Repozitář míchá geometrické emisní časy zákrytů s pozorovanými časy příchodu na Zemi a potom převádí směrnici
+          rezidua na <code>c</code> vzorcem, který už obsahuje CODATA <code>C_TRUE</code>. Výsledná čísla jsou artefakt
+          specifikace modelu, ne důkaz proti přijímané rychlosti světla.
+        </p>
+        <div class="hero-actions">
+          <a href="../SPACEAUDITS_CALCULATION_REVIEW.md" class="button">
+            <span class="lang lang-en">Read source review</span>
+            <span class="lang lang-cs">Otevřít zdrojový rozbor</span>
+          </a>
+          <a href="#graphs" class="button button-secondary">
+            <span class="lang lang-en">Inspect generated plots</span>
+            <span class="lang lang-cs">Projít vytvořené grafy</span>
+          </a>
+        </div>
+      </div>
+      <aside class="verdict-panel">
+        <div class="verdict-label lang lang-en">Verdict</div>
+        <div class="verdict-label lang lang-cs">Verdikt</div>
+        <strong class="verdict-title lang lang-en">Model error, not new physics</strong>
+        <strong class="verdict-title lang lang-cs">Chyba modelu, ne nová fyzika</strong>
+        <div class="metric-grid">
+          <div><b>0.0 s</b><span class="lang lang-en">CSV construction error</span><span class="lang lang-cs">chyba konstrukce CSV</span></div>
+          <div><b>3.335640965e-06</b><span class="lang lang-en">s/km from <code>R/C_TRUE</code></span><span class="lang lang-cs">s/km ze vztahu <code>R/C_TRUE</code></span></div>
+          <div><b>463k</b><span class="lang lang-en">reported artifact value</span><span class="lang lang-cs">reportovaná artefaktová hodnota</span></div>
+          <div><b>3</b><span class="lang lang-en">core calculation faults</span><span class="lang lang-cs">hlavní výpočetní chyby</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section summary-strip" aria-label="Core finding">
+      <article>
+        <h2 class="lang lang-en">The decisive mismatch</h2>
+        <h2 class="lang lang-cs">Rozhodující záměna</h2>
+        <p class="lang lang-en">
+          A Rømer measurement needs observed arrival times. The main scripts use <code>t_emits</code>, the refined geometric
+          shadow-entry times at the parent planet. Those times do not contain Earth light-time.
+        </p>
+        <p class="lang lang-cs">
+          Rømerovo měření potřebuje pozorované časy příchodu. Hlavní skripty používají <code>t_emits</code>, tedy upřesněné
+          geometrické časy vstupu do stínu u mateřské planety. Tyto časy neobsahují světelnou dobu k Zemi.
+        </p>
+      </article>
+      <article>
+        <h2 class="lang lang-en">The circular column</h2>
+        <h2 class="lang lang-cs">Kruhový sloupec</h2>
+        <p class="lang lang-en">
+          When <code>event_jd_obs</code> appears, the repository defines it as <code>event_jd_emit + R/c</code>. That is useful
+          for a synthetic check, but it is not an independent observation.
+        </p>
+        <p class="lang lang-cs">
+          Když se objeví <code>event_jd_obs</code>, repozitář ho definuje jako <code>event_jd_emit + R/c</code>. To se hodí
+          pro syntetickou kontrolu, ale není to nezávislé pozorování.
+        </p>
+      </article>
+      <article>
+        <h2 class="lang lang-en">The wrong slope conversion</h2>
+        <h2 class="lang lang-cs">Špatný převod směrnice</h2>
+        <p class="lang lang-en">
+          If the fitted slope is <code>dt/dR</code>, then <code>c = 1 / slope</code>. The scripts instead use
+          <code>1 / (1/C_TRUE + slope)</code>, injecting the accepted value into the estimate.
+        </p>
+        <p class="lang lang-cs">
+          Pokud fitovaná směrnice znamená <code>dt/dR</code>, potom <code>c = 1 / směrnice</code>. Skripty ale používají
+          <code>1 / (1/C_TRUE + směrnice)</code>, čímž do odhadu vkládají přijímanou hodnotu.
+        </p>
+      </article>
+    </section>
+
+    <section id="faults" class="section">
+      <div class="section-heading">
+        <p class="eyebrow lang lang-en">Code-level faults</p>
+        <p class="eyebrow lang lang-cs">Chyby na úrovni kódu</p>
+        <h2 class="lang lang-en">Where the calculation breaks</h2>
+        <h2 class="lang lang-cs">Kde se výpočet láme</h2>
+      </div>
+      <div class="fault-grid">
+        <article class="fault-card critical">
+          <span class="severity">Critical</span>
+          <h3><code>multi_galilean_pipeline.py:85-99</code></h3>
+          <p class="lang lang-en">Computes range at <code>t_emits</code>, fits residuals from <code>t_emit_s</code>, then interprets correlation with range as light-speed information.</p>
+          <p class="lang lang-cs">Počítá vzdálenost v časech <code>t_emits</code>, fituje rezidua z <code>t_emit_s</code> a korelaci se vzdáleností interpretuje jako informaci o rychlosti světla.</p>
+        </article>
+        <article class="fault-card critical">
+          <span class="severity">Critical</span>
+          <h3><code>multi_planet_satellites.py:94-107</code></h3>
+          <p class="lang lang-en">Repeats the same emission-time mistake across Mars, Jupiter, and Saturn moon systems.</p>
+          <p class="lang lang-cs">Opakuje stejnou chybu emisních časů napříč systémy Marsu, Jupiteru a Saturnu.</p>
+        </article>
+        <article class="fault-card high">
+          <span class="severity">High</span>
+          <h3><code>c_impl = 1/(1/C_TRUE + b)</code></h3>
+          <p class="lang lang-en">Uses a residual-against-CODATA formula while the pipeline presents the slope as a direct Rømer slope.</p>
+          <p class="lang lang-cs">Používá vzorec pro reziduum vůči CODATA, zatímco pipeline prezentuje směrnici jako přímou Rømerovu směrnici.</p>
+        </article>
+        <article class="fault-card high">
+          <span class="severity">High</span>
+          <h3><code>build_notebook_04.py:301-307</code></h3>
+          <p class="lang lang-en">Builds synthetic observation times by adding <code>R/C_TRUE</code>. Recovering CODATA from this test is algebraic inversion.</p>
+          <p class="lang lang-cs">Vytváří syntetické pozorované časy přičtením <code>R/C_TRUE</code>. Získání CODATA z takového testu je algebraická inverze.</p>
+        </article>
+        <article class="fault-card medium">
+          <span class="severity">Medium</span>
+          <h3><code>README.md:52-57</code></h3>
+          <p class="lang lang-en">States that CODATA is rejected even though the preceding data construction and slope conversion do not support that conclusion.</p>
+          <p class="lang lang-cs">Tvrdí odmítnutí CODATA, i když předchozí konstrukce dat a převod směrnice takový závěr nepodporují.</p>
+        </article>
+        <article class="fault-card medium">
+          <span class="severity">Medium</span>
+          <h3><code>SUMMARY.txt:45-47</code></h3>
+          <p class="lang lang-en">Correctly admits that <code>t_obs - t_emit = R/c</code> is a property of the code, but the project still treats derived values as evidence.</p>
+          <p class="lang lang-cs">Správně přiznává, že <code>t_obs - t_emit = R/c</code> je vlastnost kódu, ale projekt odvozené hodnoty dál bere jako důkaz.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="comparison" class="section comparison">
+      <div class="section-heading">
+        <p class="eyebrow lang lang-en">Side-by-side calculation</p>
+        <p class="eyebrow lang lang-cs">Výpočet vedle sebe</p>
+        <h2 class="lang lang-en">Repository calculation versus correct implementation</h2>
+        <h2 class="lang lang-cs">Výpočet v repozitáři proti správné implementaci</h2>
+        <p class="lang lang-en">
+          These diagrams replace the hard-to-read plot-only story with a direct comparison: what the repository computes,
+          what a valid Rømer model would compute, and how each plot family should be interpreted.
+        </p>
+        <p class="lang lang-cs">
+          Tyto diagramy nahrazují nepřehledné vyprávění jen přes grafy přímým srovnáním: co počítá repozitář,
+          co by počítal platný Rømerův model a jak číst jednotlivé skupiny grafů.
+        </p>
+      </div>
+
+      <div class="diagram-stack">
+        <figure class="diagram-figure">
+          <img class="lang lang-en" src="assets/calculation-comparison-en.svg" alt="Numerical calculation comparison in English">
+          <img class="lang lang-cs" src="assets/calculation-comparison-cs.svg" alt="Numerické srovnání výpočtu v češtině">
+          <figcaption>
+            <span class="lang lang-en">Generated by <code>generate_bilingual_calculation_figures.py --lang en</code> from <code>romer_immersions.csv</code>. It compares the repository conversion with the corrected interpretation.</span>
+            <span class="lang lang-cs">Vygenerováno skriptem <code>generate_bilingual_calculation_figures.py --lang cs</code> z <code>romer_immersions.csv</code>. Porovnává převod v repozitáři se správnou interpretací.</span>
+          </figcaption>
+        </figure>
+
+        <figure class="diagram-figure">
+          <img class="lang lang-en" src="assets/pipeline-comparison-en.svg" alt="Repository pipeline versus correct Rømer pipeline">
+          <img class="lang lang-cs" src="assets/pipeline-comparison-cs.svg" alt="Výpočet v repozitáři proti správné Rømerově pipeline">
+          <figcaption>
+            <span class="lang lang-en">The repository starts from geometric emission times. The correct implementation starts from independent observed arrival times and fits <code>c</code> as a free parameter.</span>
+            <span class="lang lang-cs">Repozitář začíná geometrickými emisními časy. Správná implementace začíná nezávislými pozorovanými časy příchodu a fituje <code>c</code> jako volný parametr.</span>
+          </figcaption>
+        </figure>
+
+        <div class="diagram-row">
+          <figure class="diagram-figure">
+            <img class="lang lang-en" src="assets/slope-comparison-en.svg" alt="Slope conversion comparison">
+            <img class="lang lang-cs" src="assets/slope-comparison-cs.svg" alt="Srovnání převodu směrnice">
+            <figcaption>
+              <span class="lang lang-en">The slope conversion is only valid if the meaning of <code>b</code> matches the formula. Here the repository mixes two definitions.</span>
+              <span class="lang lang-cs">Převod směrnice je platný jen tehdy, když význam <code>b</code> odpovídá vzorci. Repozitář zde míchá dvě definice.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="diagram-figure">
+            <img class="lang lang-en" src="assets/graph-interpretation-en.svg" alt="How to read generated graphs">
+            <img class="lang lang-cs" src="assets/graph-interpretation-cs.svg" alt="Jak číst vytvořené grafy">
+            <figcaption>
+              <span class="lang lang-en">The generated plots are useful as diagnostics, but they do not become a valid measurement unless the underlying model is valid.</span>
+              <span class="lang lang-cs">Vytvořené grafy jsou užitečné jako diagnostika, ale nestanou se platným měřením, pokud není platný podkladový model.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="graphs" class="section">
+      <div class="section-heading">
+        <p class="eyebrow lang lang-en">Generated plots</p>
+        <p class="eyebrow lang lang-cs">Vytvořené grafy</p>
+        <h2 class="lang lang-en">What the repository plots actually show</h2>
+        <h2 class="lang lang-cs">Co grafy z repozitáře skutečně ukazují</h2>
+        <p class="lang lang-en">Use the filter to separate direct Rømer plots from diagnostic and synchronization plots.</p>
+        <p class="lang lang-cs">Filtr odděluje přímé Rømerovy grafy od diagnostických a synchronizačních grafů.</p>
+      </div>
+      <div class="toolbar" aria-label="Graph filters">
+        <button class="filter active" data-filter="all" type="button">All</button>
+        <button class="filter" data-filter="romer" type="button">Rømer</button>
+        <button class="filter" data-filter="diagnostic" type="button">Diagnostics</button>
+        <button class="filter" data-filter="sync" type="button">Sync claims</button>
+      </div>
+      <div class="graph-grid">
+        <article class="graph-card" data-kind="romer">
+          <button class="graph-open" type="button" aria-label="Open plot_1_light_travel_signal.png">
+            <img src="../plot_1_light_travel_signal.png" alt="Light-travel signal plot">
+          </button>
+          <h3>plot_1_light_travel_signal.png</h3>
+          <p class="lang lang-en">Shows <code>R/C_TRUE</code>. It visualizes the assumed light-time signal, not an extracted measurement.</p>
+          <p class="lang lang-cs">Ukazuje <code>R/C_TRUE</code>. Vizualizuje předpokládaný světelný delay, ne extrahované měření.</p>
+          <div class="graph-compare">
+            <span class="lang lang-en"><b>Repository:</b> displays the expected 17-minute light-time swing.</span>
+            <span class="lang lang-cs"><b>Repozitář:</b> zobrazuje očekávaný 17minutový výkyv světelné doby.</span>
+            <span class="lang lang-en"><b>Correct:</b> mark it as an assumption check, because CODATA was inserted.</span>
+            <span class="lang lang-cs"><b>Správně:</b> označit jako kontrolu předpokladu, protože CODATA je vloženo předem.</span>
+          </div>
+        </article>
+        <article class="graph-card" data-kind="romer">
+          <button class="graph-open" type="button" aria-label="Open plot_2_chi2_landscape.png">
+            <img src="../plot_2_chi2_landscape.png" alt="Chi-square landscape plot">
+          </button>
+          <h3>plot_2_chi2_landscape.png</h3>
+          <p class="lang lang-en">The minimum near 463,000 km/s reflects the chosen residual model and period fit. It is not decisive without independent observed times.</p>
+          <p class="lang lang-cs">Minimum kolem 463 000 km/s odráží zvolený model reziduí a fit periody. Bez nezávislých pozorovaných časů není rozhodující.</p>
+          <div class="graph-compare">
+            <span class="lang lang-en"><b>Repository:</b> reads the minimum as rejection of CODATA.</span>
+            <span class="lang lang-cs"><b>Repozitář:</b> čte minimum jako odmítnutí CODATA.</span>
+            <span class="lang lang-en"><b>Correct:</b> first validate residual construction and fit <code>c</code> only against independent observations.</span>
+            <span class="lang lang-cs"><b>Správně:</b> nejdřív ověřit konstrukci reziduí a fitovat <code>c</code> jen proti nezávislým pozorováním.</span>
+          </div>
+        </article>
+        <article class="graph-card" data-kind="romer">
+          <button class="graph-open" type="button" aria-label="Open plot_5_dt_vs_dR.png">
+            <img src="../plot_5_dt_vs_dR.png" alt="Delta time versus delta range regression">
+          </button>
+          <h3>plot_5_dt_vs_dR.png</h3>
+          <p class="lang lang-en">This is the closest to a Rømer-style plot, but the source residuals depend on how the period and light-time columns were constructed.</p>
+          <p class="lang lang-cs">To je nejbližší Rømerovu grafu, ale zdrojová rezidua závisejí na konstrukci periody a sloupců světelné doby.</p>
+          <div class="graph-compare">
+            <span class="lang lang-en"><b>Repository:</b> treats the slope as the fundamental measurement.</span>
+            <span class="lang lang-cs"><b>Repozitář:</b> bere směrnici jako základní měření.</span>
+            <span class="lang lang-en"><b>Correct:</b> slope is meaningful only if <code>dt</code> is from observed arrival times, not geometric emission times.</span>
+            <span class="lang lang-cs"><b>Správně:</b> směrnice má význam jen tehdy, když <code>dt</code> pochází z pozorovaných časů příchodu, ne z geometrických emisních časů.</span>
+          </div>
+        </article>
+        <article class="graph-card" data-kind="romer">
+          <button class="graph-open" type="button" aria-label="Open plot_6_assumed_vs_measured.png">
+            <img src="../plot_6_assumed_vs_measured.png" alt="Assumed versus measured comparison">
+          </button>
+          <h3>plot_6_assumed_vs_measured.png</h3>
+          <p class="lang lang-en">Correctly distinguishes computed <code>R/C_TRUE</code> from a residual curve, but the residual curve is not automatically a clean light-speed measurement.</p>
+          <p class="lang lang-cs">Správně rozlišuje vypočtené <code>R/C_TRUE</code> od reziduální křivky, ale reziduální křivka tím automaticky není čisté měření rychlosti světla.</p>
+          <div class="graph-compare">
+            <span class="lang lang-en"><b>Repository:</b> interprets the mismatch as physical disagreement.</span>
+            <span class="lang lang-cs"><b>Repozitář:</b> interpretuje nesoulad jako fyzikální rozpor.</span>
+            <span class="lang lang-en"><b>Correct:</b> interpret it as evidence that the residual model is absorbing unmodelled timing/orbital terms.</span>
+            <span class="lang lang-cs"><b>Správně:</b> brát to jako důkaz, že reziduální model pohlcuje nemodelované časové nebo orbitální členy.</span>
+          </div>
+        </article>
+        <article class="graph-card" data-kind="diagnostic">
+          <button class="graph-open" type="button" aria-label="Open plot_7_kepler_vs_jpl.png">
+            <img src="../plot_7_kepler_vs_jpl.png" alt="Kepler versus JPL plot">
+          </button>
+          <h3>plot_7_kepler_vs_jpl.png</h3>
+          <p class="lang lang-en">Useful diagnostic: differences between simplified orbital assumptions and JPL ephemerides can dominate a naive residual analysis.</p>
+          <p class="lang lang-cs">Užitečná diagnostika: rozdíly mezi zjednodušeným orbitálním modelem a efemeridami JPL mohou dominovat naivní analýze reziduí.</p>
+          <div class="graph-compare">
+            <span class="lang lang-en"><b>Repository:</b> frames the difference as a real-data anomaly.</span>
+            <span class="lang lang-cs"><b>Repozitář:</b> rámuje rozdíl jako anomálii reálných dat.</span>
+            <span class="lang lang-en"><b>Correct:</b> use it to improve the orbital forward model before estimating <code>c</code>.</span>
+            <span class="lang lang-cs"><b>Správně:</b> použít ho ke zlepšení orbitálního forward modelu před odhadem <code>c</code>.</span>
+          </div>
+        </article>
+        <article class="graph-card" data-kind="diagnostic">
+          <button class="graph-open" type="button" aria-label="Open diag_1_io_resid_vs_R.png">
+            <img src="../diag_1_io_resid_vs_R.png" alt="Io residual versus range diagnostic">
+          </button>
+          <h3>diag_1_io_resid_vs_R.png</h3>
+          <p class="lang lang-en">A correlation plot. Correlation between geometric residuals and range is not equivalent to measuring propagation speed.</p>
+          <p class="lang lang-cs">Korelační graf. Korelace geometrických reziduí se vzdáleností není totéž jako měření rychlosti šíření.</p>
+          <div class="graph-compare">
+            <span class="lang lang-en"><b>Repository:</b> treats residual-range structure as a signal.</span>
+            <span class="lang lang-cs"><b>Repozitář:</b> bere strukturu reziduum-vzdálenost jako signál.</span>
+            <span class="lang lang-en"><b>Correct:</b> treat it as a model diagnostic until the residual source is physically valid.</span>
+            <span class="lang lang-cs"><b>Správně:</b> brát ji jako diagnostiku modelu, dokud zdroj reziduí není fyzikálně platný.</span>
+          </div>
+        </article>
+        <article class="graph-card" data-kind="diagnostic">
+          <button class="graph-open" type="button" aria-label="Open diag_2_fft_spectrum.png">
+            <img src="../diag_2_fft_spectrum.png" alt="FFT spectrum diagnostic">
+          </button>
+          <h3>diag_2_fft_spectrum.png</h3>
+          <p class="lang lang-en">Frequency structure indicates unmodelled periodic terms. It argues for a better forward model, not for changing <code>c</code>.</p>
+          <p class="lang lang-cs">Frekvenční struktura ukazuje nemodelované periodické členy. To volá po lepším forward modelu, ne po změně <code>c</code>.</p>
+          <div class="graph-compare">
+            <span class="lang lang-en"><b>Repository:</b> searches for Earth-anchored periodic structure.</span>
+            <span class="lang lang-cs"><b>Repozitář:</b> hledá periodickou strukturu ukotvenou k Zemi.</span>
+            <span class="lang lang-en"><b>Correct:</b> add missing periodic terms to the emission/orbital model before assigning cause.</span>
+            <span class="lang lang-cs"><b>Správně:</b> doplnit chybějící periodické členy do emisního/orbitálního modelu před určováním příčiny.</span>
+          </div>
+        </article>
+        <article class="graph-card" data-kind="sync">
+          <button class="graph-open" type="button" aria-label="Open sync_J_c_per_moon.png">
+            <img src="../sync_J_c_per_moon.png" alt="c per moon synchronization plot">
+          </button>
+          <h3>sync_J_c_per_moon.png</h3>
+          <p class="lang lang-en">Different implied values per moon are a red flag for model contamination. A universal propagation speed should not depend on the satellite.</p>
+          <p class="lang lang-cs">Různé implikované hodnoty podle měsíce jsou varování před kontaminací modelu. Univerzální rychlost šíření nemá záviset na satelitu.</p>
+          <div class="graph-compare">
+            <span class="lang lang-en"><b>Repository:</b> reports per-moon implied speeds.</span>
+            <span class="lang lang-cs"><b>Repozitář:</b> reportuje implikované rychlosti po měsících.</span>
+            <span class="lang lang-en"><b>Correct:</b> use disagreement between moons as a failure test for the extraction method.</span>
+            <span class="lang lang-cs"><b>Správně:</b> použít nesoulad mezi měsíci jako test selhání extrakční metody.</span>
+          </div>
+        </article>
+        <article class="graph-card" data-kind="sync">
+          <button class="graph-open" type="button" aria-label="Open sync_L_c_per_moon_3systems.png">
+            <img src="../sync_L_c_per_moon_3systems.png" alt="c per moon across three systems">
+          </button>
+          <h3>sync_L_c_per_moon_3systems.png</h3>
+          <p class="lang lang-en">Cross-system spread is evidence that the extraction is absorbing orbital and timing-model errors.</p>
+          <p class="lang lang-cs">Rozptyl napříč systémy ukazuje, že extrakce pohlcuje chyby orbitálního a časového modelu.</p>
+          <div class="graph-compare">
+            <span class="lang lang-en"><b>Repository:</b> extends the same extraction to multiple systems.</span>
+            <span class="lang lang-cs"><b>Repozitář:</b> rozšiřuje stejnou extrakci na více systémů.</span>
+            <span class="lang lang-en"><b>Correct:</b> require one common <code>c</code> and system-specific orbital nuisance terms.</span>
+            <span class="lang lang-cs"><b>Správně:</b> vyžadovat jedno společné <code>c</code> a systémově specifické orbitální nuisance členy.</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="implementation" class="section implementation">
+      <div class="section-heading">
+        <p class="eyebrow lang lang-en">Correct implementation</p>
+        <p class="eyebrow lang lang-cs">Správná implementace</p>
+        <h2 class="lang lang-en">Use a forward model with observed times and free <code>c</code></h2>
+        <h2 class="lang lang-cs">Použijte forward model s pozorovanými časy a volným <code>c</code></h2>
+      </div>
+      <div class="model-grid">
+        <article>
+          <h3 class="lang lang-en">Required separation</h3>
+          <h3 class="lang lang-cs">Nutné oddělení</h3>
+          <pre><code>t_emit[n] = T0 + P*n + orbital_terms[n]
+t_obs[n]  = t_emit[n] + R(t_emit[n]) / c</code></pre>
+          <p class="lang lang-en">The fit must compare modelled <code>t_obs</code> against independent observed times. It must not manufacture <code>t_obs</code> with fixed CODATA <code>c</code> and then claim discovery.</p>
+          <p class="lang lang-cs">Fit musí porovnávat modelované <code>t_obs</code> s nezávislými pozorovanými časy. Nesmí vytvořit <code>t_obs</code> s pevně vloženým CODATA <code>c</code> a potom tvrdit objev.</p>
+        </article>
+        <article>
+          <h3 class="lang lang-en">Minimal fitting sketch</h3>
+          <h3 class="lang lang-cs">Minimální náčrt fitu</h3>
+          <pre><code>def predict_obs(n, T0, P, c):
+    t_emit = T0 + P * n
+    for _ in range(3):
+        R = earth_sat_range_km(t_emit)
+        t_obs = t_emit + R / c / 86400.0
+    return t_obs
+
+minimize(params):
+    T0, P, c = params
+    return observed_jd - predict_obs(n, T0, P, c)</code></pre>
+        </article>
+        <article>
+          <h3 class="lang lang-en">Direct slope case</h3>
+          <h3 class="lang lang-cs">Případ přímé směrnice</h3>
+          <pre><code>slope = fit_slope(delta_R_km, delta_t_s)
+c_measured = 1.0 / slope</code></pre>
+          <p class="lang lang-en">Only use <code>1/(1/C_TRUE + b)</code> if <code>b</code> was explicitly defined as the residual slope after subtracting <code>R/C_TRUE</code>.</p>
+          <p class="lang lang-cs">Vzorec <code>1/(1/C_TRUE + b)</code> použijte jen tehdy, když je <code>b</code> explicitně definována jako zbytková směrnice po odečtení <code>R/C_TRUE</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="evidence" class="section evidence">
+      <div class="section-heading">
+        <p class="eyebrow lang lang-en">Numerical evidence</p>
+        <p class="eyebrow lang lang-cs">Numerické důkazy</p>
+        <h2 class="lang lang-en">Small checks that expose the issue</h2>
+        <h2 class="lang lang-cs">Malé kontroly, které odhalí problém</h2>
+      </div>
+      <div class="evidence-grid">
+        <div class="evidence-card"><b>0.0 s</b><span class="lang lang-en">max error in <code>event_jd_obs - event_jd_emit - light_travel_s</code></span><span class="lang lang-cs">maximální chyba ve vztahu <code>event_jd_obs - event_jd_emit - light_travel_s</code></span></div>
+        <div class="evidence-card"><b>3.335640965e-06</b><span class="lang lang-en">CSV light-time slope in s/km</span><span class="lang lang-cs">směrnice světelné doby z CSV v s/km</span></div>
+        <div class="evidence-card"><b>3.335640952e-06</b><span class="lang lang-en">exact <code>1 / C_TRUE</code> in s/km</span><span class="lang lang-cs">přesné <code>1 / C_TRUE</code> v s/km</span></div>
+        <div class="evidence-card"><b>-2,918,709 km/s</b><span class="lang lang-en">direct <code>1/slope</code> from emission-time diagnostic</span><span class="lang lang-cs">přímé <code>1/směrnice</code> z diagnostiky emisních časů</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="lang lang-en">Generated as a bilingual HTML audit section for the local <code>romer_c</code> repository.</span>
+    <span class="lang lang-cs">Vytvořeno jako bilingvní HTML auditní sekce pro lokální repozitář <code>romer_c</code>.</span>
+  </footer>
+
+  <div class="lightbox" id="graphLightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <button class="lightbox-backdrop" type="button" aria-label="Close enlarged graph"></button>
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <div>
+          <h2 id="lightboxTitle"></h2>
+          <p id="lightboxText"></p>
+        </div>
+        <button class="lightbox-close" type="button" aria-label="Close enlarged graph">Close</button>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lightboxImage" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="680" viewBox="0 0 1400 680" role="img" aria-labelledby="title desc">
+  <title id="title">Jak číst vytvořené grafy</title>
+  <desc id="desc">Rozdělení grafů z repozitáře na předpokládaný signál, reziduální artefakt, diagnostiku a správné použití.</desc>
+  <defs><style>
+    text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#111827}.h{font-size:38px;font-weight:800}.t{font-size:27px;font-weight:800}.s{font-size:23px;fill:#4b5563}.card{fill:#fff;stroke:#cbd5e1;stroke-width:3}.blue{fill:#eff6ff;stroke:#60a5fa}.red{fill:#fff1f2;stroke:#fb7185}.green{fill:#ecfdf5;stroke:#34d399}.amber{fill:#fffbeb;stroke:#f59e0b}
+  </style></defs>
+  <rect width="1400" height="680" fill="#f8fafc"/>
+  <text x="70" y="78" class="h">Interpretace grafů: co mohou a nemohou dokazovat</text>
+  <rect x="70" y="130" width="600" height="190" rx="20" class="blue"/>
+  <text x="110" y="180" class="t">Grafy předpokládané světelné doby</text>
+  <text x="110" y="225" class="s">plot_1, sloupce light_travel_s</text>
+  <text x="110" y="265" class="s">Ukazují R/C_TRUE. Ilustrace, ne měření.</text>
+  <rect x="730" y="130" width="600" height="190" rx="20" class="red"/>
+  <text x="770" y="180" class="t">Grafy reportované extrakce c</text>
+  <text x="770" y="225" class="s">plot_2, plot_5, plot_6</text>
+  <text x="770" y="265" class="s">Závisejí na konstrukci reziduí a fitu periody.</text>
+  <rect x="70" y="370" width="600" height="190" rx="20" class="amber"/>
+  <text x="110" y="420" class="t">Diagnostické a synchronizační grafy</text>
+  <text x="110" y="465" class="s">diag_*, sync_*, multi-moon obrázky</text>
+  <text x="110" y="505" class="s">Rozptyl mezi měsíci ukazuje kontaminaci modelem.</text>
+  <rect x="730" y="370" width="600" height="190" rx="20" class="green"/>
+  <text x="770" y="420" class="t">Správný cíl grafu</text>
+  <text x="770" y="465" class="s">pozorovaný čas - predikce forward modelu</text>
+  <text x="770" y="505" class="s">Nezávislá pozorování a c jako volný parametr.</text>
+</svg>

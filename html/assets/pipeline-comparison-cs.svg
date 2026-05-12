@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" role="img" aria-labelledby="title desc">
+  <title id="title">Výpočet v repozitáři proti správné Rømerově pipeline</title>
+  <desc id="desc">Srovnání aktuálního výpočtu v repozitáři a správného forward modelu.</desc>
+  <defs>
+    <style>
+      text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#111827} .small{font-size:24px;fill:#4b5563}.h{font-size:38px;font-weight:800}.box{fill:#fff;stroke:#cbd5e1;stroke-width:3}.bad{fill:#fff1f2;stroke:#fb7185}.good{fill:#ecfdf5;stroke:#34d399}.arrow{stroke:#64748b;stroke-width:5;fill:none;marker-end:url(#m)}.warn{fill:#be123c;font-weight:800}.ok{fill:#047857;font-weight:800}
+    </style>
+    <marker id="m" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M2 2 L12 7 L2 12 Z" fill="#64748b"/></marker>
+  </defs>
+  <rect width="1400" height="760" fill="#f8fafc"/>
+  <text x="70" y="76" class="h">Aktuální výpočet v repozitáři</text>
+  <text x="770" y="76" class="h">Správná implementace</text>
+
+  <rect x="70" y="130" width="560" height="92" rx="18" class="box bad"/>
+  <text x="100" y="166" font-size="28" font-weight="800">Detekce vstupu do stínu</text>
+  <text x="100" y="198" class="small">Jen geometrie Slunce-Jupiter-satelit</text>
+  <path d="M350 222 V275" class="arrow"/>
+  <rect x="70" y="280" width="560" height="92" rx="18" class="box bad"/>
+  <text x="100" y="316" font-size="28" font-weight="800">Uložení časů jako t_emits</text>
+  <text x="100" y="348" class="small">Geometrický čas události u planety</text>
+  <path d="M350 372 V425" class="arrow"/>
+  <rect x="70" y="430" width="560" height="92" rx="18" class="box bad"/>
+  <text x="100" y="466" font-size="28" font-weight="800">Rezidua z t_emit_s</text>
+  <text x="100" y="498" class="small">Není v nich delay příchodu k Zemi</text>
+  <path d="M350 522 V575" class="arrow"/>
+  <rect x="70" y="580" width="560" height="110" rx="18" class="box bad"/>
+  <text x="100" y="616" font-size="28" font-weight="800">Regrese reziduí proti vzdálenosti</text>
+  <text x="100" y="648" class="small">Geometrickou korelaci vykládá jako c</text>
+  <text x="100" y="678" class="warn">Chyba: není to měření světelné doby</text>
+
+  <rect x="770" y="130" width="560" height="92" rx="18" class="box good"/>
+  <text x="800" y="166" font-size="28" font-weight="800">Začít nezávislým pozorováním</text>
+  <text x="800" y="198" class="small">Měřené časy příchodu na Zemi</text>
+  <path d="M1050 222 V275" class="arrow"/>
+  <rect x="770" y="280" width="560" height="92" rx="18" class="box good"/>
+  <text x="800" y="316" font-size="28" font-weight="800">Modelovat emisní čas</text>
+  <text x="800" y="348" class="small">T0 + P*n + orbitální členy</text>
+  <path d="M1050 372 V425" class="arrow"/>
+  <rect x="770" y="430" width="560" height="92" rx="18" class="box good"/>
+  <text x="800" y="466" font-size="28" font-weight="800">Predikovat pozorovaný čas</text>
+  <text x="800" y="498" class="small">t_obs = t_emit + R(t_emit)/c</text>
+  <path d="M1050 522 V575" class="arrow"/>
+  <rect x="770" y="580" width="560" height="110" rx="18" class="box good"/>
+  <text x="800" y="616" font-size="28" font-weight="800">Fitovat T0, P a c společně</text>
+  <text x="800" y="648" class="small">c je volný parametr, ne vložená konstanta</text>
+  <text x="800" y="678" class="ok">Platné: testuje fyzikální forward model</text>
+</svg>
