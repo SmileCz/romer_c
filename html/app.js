@@ -9,11 +9,12 @@ const lightboxTitle = document.querySelector("#lightboxTitle");
 const lightboxText = document.querySelector("#lightboxText");
 const lightboxClose = document.querySelector(".lightbox-close");
 const lightboxBackdrop = document.querySelector(".lightbox-backdrop");
+const ASSET_VERSION = "2026-05-12-graph-metrics-2";
 
 function setLanguage(lang) {
   root.dataset.lang = lang;
   root.lang = lang === "cs" ? "cs" : "en";
-  langToggle.textContent = lang === "cs" ? "LCARS EN" : "LCARS CZ";
+  langToggle.textContent = lang === "cs" ? "EN" : "CZ";
   localStorage.setItem("romer-audit-lang", lang);
 
   document.querySelectorAll("[data-en][data-cs]").forEach((node) => {
@@ -23,7 +24,7 @@ function setLanguage(lang) {
 
 function setTheme(theme) {
   root.dataset.theme = theme;
-  themeToggle.textContent = theme === "dark" ? "DAY MODE" : "NIGHT";
+  themeToggle.textContent = theme === "dark" ? "Light" : "Dark";
   localStorage.setItem("romer-audit-theme", theme);
 }
 
@@ -47,10 +48,12 @@ filters.forEach((button) => {
 });
 
 function openLightbox(card) {
-  const image = card.querySelector("img");
+  const image = card.querySelector(`img.lang-${root.dataset.lang}`) || card.querySelector("img");
   const title = card.querySelector("h3");
   const text = card.querySelector(`.lang-${root.dataset.lang}`);
-  lightboxImage.src = image.getAttribute("src");
+  const rawSrc = image.getAttribute("src");
+  const separator = rawSrc.includes("?") ? "&" : "?";
+  lightboxImage.src = `${rawSrc}${separator}v=${ASSET_VERSION}`;
   lightboxImage.alt = image.alt;
   lightboxTitle.textContent = title.textContent;
   lightboxText.textContent = text ? text.textContent.trim() : "";
