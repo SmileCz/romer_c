@@ -20,10 +20,13 @@ import numpy as np
 import matplotlib.pyplot as plt
 from scipy.optimize import brentq
 
-DATA_DIR = Path('/home/alan/claude/romer_c')
+ROOT     = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / 'data'
+RESULTS  = ROOT / 'results'
+FIGURES  = ROOT / 'figures'
 CACHE    = DATA_DIR / 'long_baseline_cache_400yr.pkl'
-OUT      = DATA_DIR / 'long_baseline_v1_full_results.pkl'
-FIG      = DATA_DIR / 'fig_long_baseline_v1_full.png'
+OUT      = RESULTS / 'long_baseline_v1_full_results.pkl'
+FIG      = FIGURES / 'fig_long_baseline_v1_full.png'
 
 C_TRUE   = 299_792.458
 AU_KM    = 149_597_870.7

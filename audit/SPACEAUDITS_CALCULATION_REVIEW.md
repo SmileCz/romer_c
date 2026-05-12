@@ -36,21 +36,21 @@ pripade, ze by `b` byla smernice rezidua po explicitnim odecteni modelu
 `R/C_TRUE`. To v uvedenych pipeline neni obecne splneno; navic `C_TRUE` je
 predem znama hodnota, ktera nema vstupovat do odhadu mereneho `c`.
 
-## 1. Hlavni chyba v `multi_galilean_pipeline.py`
+## 1. Hlavni chyba v `src/multi_galilean_pipeline.py`
 
 Relevantni radky:
 
-- `multi_galilean_pipeline.py:44-53` detekuji vstup satelitu do stinu pouze ze
+- `src/multi_galilean_pipeline.py:44-53` detekuji vstup satelitu do stinu pouze ze
   Sun-Jupiter-Sat geometrie.
-- `multi_galilean_pipeline.py:55-62` definuji funkci `shadow_signed_factory`,
+- `src/multi_galilean_pipeline.py:55-62` definuji funkci `shadow_signed_factory`,
   opet pro geometricky okamzik vstupu do stinu.
-- `multi_galilean_pipeline.py:76-82` pomoci `brentq` upresnuji koreny a ukladaji
+- `src/multi_galilean_pipeline.py:76-82` pomoci `brentq` upresnuji koreny a ukladaji
   je do `t_emits`.
-- `multi_galilean_pipeline.py:85-86` pocitaji vzdalenost Zeme-satelit `R_km` v
+- `src/multi_galilean_pipeline.py:85-86` pocitaji vzdalenost Zeme-satelit `R_km` v
   casech `t_emits`.
-- `multi_galilean_pipeline.py:88-90` prevadeji `t_emits` na sekundy a z techto
+- `src/multi_galilean_pipeline.py:88-90` prevadeji `t_emits` na sekundy a z techto
   emisnich casu vytvareji rezidua.
-- `multi_galilean_pipeline.py:98-99` regresuji rezidua proti `R_detr` a
+- `src/multi_galilean_pipeline.py:98-99` regresuji rezidua proti `R_detr` a
   pocitaji `c_impl`.
 
 Problemovy blok:
@@ -89,15 +89,15 @@ delay v nich neni.
 Nasledek: regrese na `R_km` nemeri rychlost svetla, ale korelaci mezi
 geometrickymi rezidui a geometrii Zeme-satelit.
 
-## 2. Stejna chyba v `multi_planet_satellites.py`
+## 2. Stejna chyba v `src/multi_planet_satellites.py`
 
 Relevantni radky:
 
-- `multi_planet_satellites.py:62-71` detekuji stin ze Sun-Parent-Sat geometrie.
-- `multi_planet_satellites.py:76-89` upresnuji geometricke casy `t_emits`.
-- `multi_planet_satellites.py:94-95` pocitaji `R_km` v casech `t_emits`.
-- `multi_planet_satellites.py:97-99` vytvareji rezidua z `t_emit_s`.
-- `multi_planet_satellites.py:106-107` regresuji rezidua proti vzdalenosti a
+- `src/multi_planet_satellites.py:62-71` detekuji stin ze Sun-Parent-Sat geometrie.
+- `src/multi_planet_satellites.py:76-89` upresnuji geometricke casy `t_emits`.
+- `src/multi_planet_satellites.py:94-95` pocitaji `R_km` v casech `t_emits`.
+- `src/multi_planet_satellites.py:97-99` vytvareji rezidua z `t_emit_s`.
+- `src/multi_planet_satellites.py:106-107` regresuji rezidua proti vzdalenosti a
   pocitaji `c_impl`.
 
 Problemovy blok:
@@ -135,9 +135,9 @@ c_impl = 1.0 / (1.0 / C_TRUE + b)
 
 Konkretni radky:
 
-- `multi_galilean_pipeline.py:98-99`
-- `multi_planet_satellites.py:106-107`
-- `build_notebook_04.py:360-361`
+- `src/multi_galilean_pipeline.py:98-99`
+- `src/multi_planet_satellites.py:106-107`
+- `src/build_notebook_04.py:360-361`
 
 Pokud je model:
 
@@ -174,17 +174,17 @@ Prakticky dusledek: do odhadu `c` je vlozena predem znama konstanta
 
 ## 4. Synteticky test je kruhovy
 
-V `build_notebook_04.py` je synteticky dataset konstruovan s predem vlozenou
+V `src/build_notebook_04.py` je synteticky dataset konstruovan s predem vlozenou
 hodnotou `C_TRUE`.
 
 Relevantni radky:
 
-- `build_notebook_04.py:264-274` slovne popisuji, ze synteticky pozorovany cas
+- `src/build_notebook_04.py:264-274` slovne popisuji, ze synteticky pozorovany cas
   je `t_obs = t_emit + R(t_emit) / c_CODATA`.
-- `build_notebook_04.py:301-307` to implementuji.
-- `build_notebook_04.py:337-345` popisuji pipeline vcetne vzorce
+- `src/build_notebook_04.py:301-307` to implementuji.
+- `src/build_notebook_04.py:337-345` popisuji pipeline vcetne vzorce
   `c_implied = 1 / (1/c_true + b)`.
-- `build_notebook_04.py:350-361` tento postup implementuji.
+- `src/build_notebook_04.py:350-361` tento postup implementuji.
 
 Problemovy blok:
 
@@ -223,19 +223,19 @@ To je self-test konstrukce, ne fyzikalni mereni.
 - `README.md:26-27` samo uvadi, ze 17.22 min signal je spocitany vlozenim
   CODATA `c`, tedy neni merenim.
 
-`SUMMARY.txt` rika totiz stejnou vec:
+`docs/SUMMARY.txt` rika totiz stejnou vec:
 
-- `SUMMARY.txt:9-11` uvadi, ze signal `R/c` s CODATA je tautologie.
-- `SUMMARY.txt:45-47` uvadi, ze `t_obs - t_emit = R/c` je vlastnost kodu, ne
+- `docs/SUMMARY.txt:9-11` uvadi, ze signal `R/c` s CODATA je tautologie.
+- `docs/SUMMARY.txt:45-47` uvadi, ze `t_obs - t_emit = R/c` je vlastnost kodu, ne
   dat.
-- `SUMMARY.txt:69-72` uvadi, ze synteticky test vlozil CODATA `c` do
+- `docs/SUMMARY.txt:69-72` uvadi, ze synteticky test vlozil CODATA `c` do
   `t_obs` a fitter jej pouze invertoval zpet.
 
 Toto je dulezite: samotny repozitar na nekolika mistech spravne rozpoznava
 kruhovost `R/c` konstrukce, ale presto pak z takto vytvorenych nebo nevhodne
 zvolenych casu odvozuje fyzikalni zaver.
 
-## 6. Numericka kontrola z `romer_immersions.csv`
+## 6. Numericka kontrola z `data/romer_immersions.csv`
 
 Z hlavniho CSV:
 
@@ -243,7 +243,7 @@ Z hlavniho CSV:
 event_jd_obs - event_jd_emit == light_travel_s
 ```
 
-Kontrola na vsech radcich `romer_immersions.csv` dala maximalni chybu:
+Kontrola na vsech radcich `data/romer_immersions.csv` dala maximalni chybu:
 
 ```text
 0.0 s
@@ -263,7 +263,7 @@ slope(light_travel_s vs R_km) = 3.335640965e-06 s/km
 Tyto hodnoty jsou prakticky totozne. To opet potvrzuje, ze sloupec
 `light_travel_s` byl vytvoren z `R/C_TRUE`.
 
-Pro ilustraci jsem z `romer_immersions.csv` spocetl jednoduchou regresi rezidui
+Pro ilustraci jsem z `data/romer_immersions.csv` spocetl jednoduchou regresi rezidui
 casu proti vzdalenosti:
 
 ```text
@@ -340,7 +340,7 @@ CODATA rychlost svetla je spatne.
 
 ## 9. Konkretni seznam mist s chybou
 
-### `multi_galilean_pipeline.py`
+### `src/multi_galilean_pipeline.py`
 
 - Radky `44-53`: detekce geometrickeho vstupu do stinu, ne pozorovaneho casu.
 - Radky `76-82`: `t_emits` jsou koreny geometricke stinove funkce.
@@ -348,14 +348,14 @@ CODATA rychlost svetla je spatne.
 - Radky `88-90`: rezidua jsou vytvorena z `t_emit_s`.
 - Radky `98-99`: regrese a chybny prevod `c_impl = 1/(1/C_TRUE + b)`.
 
-### `multi_planet_satellites.py`
+### `src/multi_planet_satellites.py`
 
 - Radky `62-71`: detekce geometrickeho stinu.
 - Radky `83-89`: vytvoreni `t_emits`.
 - Radky `94-99`: rezidua jsou z emisnich casu, ne z pozorovanych casu.
 - Radky `106-107`: chybny prevod smernice na `c_impl`.
 
-### `build_notebook_04.py`
+### `src/build_notebook_04.py`
 
 - Radky `241-252`: realne casy `t_io_real` a `t_eur_real` jsou emisni casy
   nalezene z geometrie; `R_*_real` je k nim jen pripoctena vzdalenost.
@@ -366,14 +366,14 @@ CODATA rychlost svetla je spatne.
   `c_implied = 1 / (1/c_true + b)`.
 - Radky `350-361`: implementace pipeline pouziva tento vzorec.
 
-### `README.md` a `SUMMARY.txt`
+### `README.md` a `docs/SUMMARY.txt`
 
 - `README.md:12`: `event_jd_obs` je definovan jako `emit + R/c`.
 - `README.md:26-27`: prizna, ze signal s CODATA `c` je spocitany, ne mereny.
 - `README.md:52-57`: presto z takove pipeline vyvozuje odmitnuti CODATA.
-- `SUMMARY.txt:9-11`: rika, ze `R/c` s vlozenym CODATA je tautologie.
-- `SUMMARY.txt:45-47`: rika, ze `t_obs - t_emit = R/c` je vlastnost kodu.
-- `SUMMARY.txt:69-72`: rika, ze synteticky test je kruhovy.
+- `docs/SUMMARY.txt:9-11`: rika, ze `R/c` s vlozenym CODATA je tautologie.
+- `docs/SUMMARY.txt:45-47`: rika, ze `t_obs - t_emit = R/c` je vlastnost kodu.
+- `docs/SUMMARY.txt:69-72`: rika, ze synteticky test je kruhovy.
 
 ## Finalni hodnoceni
 

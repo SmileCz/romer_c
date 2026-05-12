@@ -19,6 +19,7 @@ import pandas as pd
 import pickle
 from scipy.optimize import brentq
 from astropy.timeseries import LombScargle
+from pathlib import Path
 
 AU_KM   = 149_597_870.7
 C_TRUE  = 299_792.458
@@ -157,6 +158,8 @@ for key, r in all_results.items():
               f"{r['c_implied']:>+14,.0f} {r['ls_peak_d']:>12.1f} "
               f"{r['ls_peak_pwr']:>6.3f}")
 
-with open('/home/alan/claude/romer_c/multi_planet_results.pkl', 'wb') as f:
+out_path = Path(__file__).resolve().parents[1] / 'results' / 'multi_planet_results.pkl'
+out_path.parent.mkdir(parents=True, exist_ok=True)
+with out_path.open('wb') as f:
     pickle.dump(all_results, f)
-print("\nSaved: multi_planet_results.pkl")
+print(f"\nSaved: {out_path}")

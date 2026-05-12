@@ -11,7 +11,8 @@ Output: notebooks/04_Synthetic_vs_Real_Romer.ipynb
 import json
 from pathlib import Path
 
-OUT = Path('/home/alan/claude/romer_c/notebooks/04_Synthetic_vs_Real_Romer.ipynb')
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / 'notebooks' / '04_Synthetic_vs_Real_Romer.ipynb'
 
 cells = []
 
@@ -79,7 +80,8 @@ import matplotlib.pyplot as plt
 from scipy.optimize import brentq
 from astropy.timeseries import LombScargle
 
-DATA_DIR = Path('/home/alan/claude/romer_c')
+ROOT = Path.cwd()
+DATA_DIR = ROOT / 'data'
 CACHE    = DATA_DIR / 'romer04_cache.pkl'
 
 C_TRUE    = 299_792.458       # km/s, CODATA exact

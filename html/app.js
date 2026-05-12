@@ -13,7 +13,7 @@ const lightboxBackdrop = document.querySelector(".lightbox-backdrop");
 function setLanguage(lang) {
   root.dataset.lang = lang;
   root.lang = lang === "cs" ? "cs" : "en";
-  langToggle.textContent = lang === "cs" ? "EN" : "CZ";
+  langToggle.textContent = lang === "cs" ? "LCARS EN" : "LCARS CZ";
   localStorage.setItem("romer-audit-lang", lang);
 
   document.querySelectorAll("[data-en][data-cs]").forEach((node) => {
@@ -23,7 +23,7 @@ function setLanguage(lang) {
 
 function setTheme(theme) {
   root.dataset.theme = theme;
-  themeToggle.textContent = theme === "dark" ? "Light" : "Dark";
+  themeToggle.textContent = theme === "dark" ? "DAY MODE" : "NIGHT";
   localStorage.setItem("romer-audit-theme", theme);
 }
 

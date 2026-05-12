@@ -14,7 +14,8 @@ Output: notebooks/05_Hypothetical_Aberration_Fit.ipynb
 import json
 from pathlib import Path
 
-OUT = Path('/home/alan/claude/romer_c/notebooks/05_Hypothetical_Aberration_Fit.ipynb')
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / 'notebooks' / '05_Hypothetical_Aberration_Fit.ipynb'
 
 cells = []
 
@@ -90,9 +91,12 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-DATA_DIR = Path('/home/alan/claude/romer_c')
+ROOT = Path.cwd()
+DATA_DIR = ROOT / 'data'
+RESULTS_DIR = ROOT / 'results'
+FIGURES_DIR = ROOT / 'figures'
 CACHE    = DATA_DIR / 'romer04_cache.pkl'
-GAL_PKL  = DATA_DIR / 'multi_galilean_results.pkl'
+GAL_PKL  = RESULTS_DIR / 'multi_galilean_results.pkl'
 
 C_TRUE   = 299_792.458         # km/s, CODATA exact
 AU_KM    = 149_597_870.7       # km, IAU 2012
@@ -309,7 +313,7 @@ ax.set_xlim(150_000, 600_000)
 ax.set_ylim(0, 60)
 
 plt.tight_layout()
-plt.savefig(DATA_DIR / 'fig_lockin_kappa_vs_c.png', dpi=140, bbox_inches='tight')
+plt.savefig(FIGURES_DIR / 'fig_lockin_kappa_vs_c.png', dpi=140, bbox_inches='tight')
 plt.show()
 """)
 
@@ -439,7 +443,7 @@ ax.legend(loc='upper right', framealpha=0.95)
 ax.grid(True, axis='y', alpha=0.3)
 
 plt.tight_layout()
-plt.savefig(DATA_DIR / 'fig_hyp_kappa_per_moon.png', dpi=140, bbox_inches='tight')
+plt.savefig(FIGURES_DIR / 'fig_hyp_kappa_per_moon.png', dpi=140, bbox_inches='tight')
 plt.show()
 """)
 

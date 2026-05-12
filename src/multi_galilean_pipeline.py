@@ -13,6 +13,7 @@ from astroquery.jplhorizons import Horizons
 import numpy as np
 import pandas as pd
 from scipy.optimize import brentq
+from pathlib import Path
 
 AU_KM    = 149_597_870.7
 C_TRUE   = 299_792.458
@@ -130,6 +131,8 @@ for name, r in results.items():
 
 # Save consolidated results
 import pickle
-with open('/home/alan/claude/romer_c/multi_galilean_results.pkl', 'wb') as f:
+out_path = Path(__file__).resolve().parents[1] / 'results' / 'multi_galilean_results.pkl'
+out_path.parent.mkdir(parents=True, exist_ok=True)
+with out_path.open('wb') as f:
     pickle.dump(results, f)
-print("\nSaved results to multi_galilean_results.pkl")
+print(f"\nSaved results to {out_path}")
