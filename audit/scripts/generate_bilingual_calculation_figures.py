@@ -23,8 +23,8 @@ from pathlib import Path
 
 AU_KM = 149_597_870.7
 C_TRUE = 299_792.458
-ROOT = Path(__file__).resolve().parent
-CSV_PATH = ROOT / "romer_immersions.csv"
+ROOT = Path(__file__).resolve().parents[2]
+CSV_PATH = ROOT / "data" / "romer_immersions.csv"
 OUT_DIR = ROOT / "html" / "assets"
 
 

@@ -23,7 +23,7 @@ from pathlib import Path
 
 AU_KM = 149_597_870.7
 C_TRUE = 299_792.458
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]
 
 MESSAGES = {
     "en": {
@@ -113,7 +113,7 @@ def estimate_c_from_independent_observed_times(observed_jd: list[float], range_k
 def demo_with_repository_csv(lang: str = "en") -> None:
     """Show why the repository CSV should be treated as constructed data."""
     msg = MESSAGES[lang]
-    path = ROOT / "romer_immersions.csv"
+    path = ROOT / "data" / "romer_immersions.csv"
     with path.open(newline="") as handle:
         rows = list(csv.DictReader(handle))
 
